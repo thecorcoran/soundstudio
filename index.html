@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sound Studio · Learning Folk</title>
+<meta name="description" content="Letter sounds and blending for early readers, in your own voice. Calm, private, works offline.">
+<meta name="theme-color" content="#2F7D5B">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+:root {
+  --bg: #F6F1E7; --surface: #FFFFFF; --text: #2B2B2B; --muted: #6B6B6B; --border: #DDD5C7;
+  --primary: #2F7D5B; --primary-hover: #256448; --on-primary: #FFFFFF;
+  --vowel: #9C3D2F; --calm: #5B7FA6; --gold: #D9A21B; --soft: #EDE6D6;
+  --box0: #E4DECF; --box1: #D9D3C7; --box2: #C9DCCB; --box3: #9FC7AE; --box4: #5FA37F; --box5: #2F7D5B;
+  --font: "Atkinson Hyperlegible", "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+  --display: Georgia, "Times New Roman", serif;
+  --radius: 14px;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#1F2022; --surface:#2A2C2E; --text:#F1EFE8; --muted:#B8B5AC; --border:#3E4145;
+    --primary:#38946C; --primary-hover:#2F7D5B; --vowel:#E08A7A; --soft:#33363A;
+    --box0:#3A3C3F; --box1:#4A4842; --box2:#3F5A49; --box3:#4C7A5E; --box4:#5FA37F; --box5:#7CC29C; }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font); font-size: 20px; line-height: 1.45; }
+button { font-family: inherit; font-size: 1.1rem; cursor: pointer; border-radius: var(--radius); border: 2px solid var(--border); background: var(--surface); color: var(--text); padding: .7rem 1.2rem; min-height: 56px; touch-action: manipulation; }
+button:hover { border-color: var(--primary); }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--calm); outline-offset: 2px; }
+button.primary { background: var(--primary); color: var(--on-primary); border-color: var(--primary); font-weight: 700; }
+button.primary:hover { background: var(--primary-hover); }
+button.quiet { background: transparent; border-color: transparent; color: var(--muted); min-height: 44px; font-size: .95rem; }
+button.small { min-height: 44px; padding: .4rem .8rem; font-size: .95rem; }
+button:disabled { opacity: .45; cursor: default; }
+input, select { font-family: inherit; font-size: 1.1rem; padding: .5rem .7rem; border-radius: 10px; border: 2px solid var(--border); background: var(--surface); color: var(--text); }
+header.bar { display: flex; align-items: center; justify-content: space-between; padding: .7rem 1rem; max-width: 900px; margin: 0 auto; }
+.brand { font-family: var(--display); font-size: 1.15rem; }
+.brand small { display: block; font-family: var(--font); font-size: .75rem; color: var(--muted); letter-spacing: .04em; text-transform: uppercase; }
+main { max-width: 900px; margin: 0 auto; padding: 0 1rem 3rem; }
+.card { background: var(--surface); border: 2px solid var(--border); border-radius: 22px; padding: 1.5rem; margin: 1rem 0; }
+.center { text-align: center; }
+.muted { color: var(--muted); }
+.row { display: flex; gap: .75rem; flex-wrap: wrap; justify-content: center; align-items: center; }
+.big-letter { font-family: var(--font); font-size: clamp(7rem, 30vw, 12rem); line-height: 1; margin: .2rem 0; font-weight: 700; }
+.big-letter .upper { font-size: .35em; color: var(--muted); font-weight: 400; margin-left: .25em; vertical-align: .9em; }
+.vowel { color: var(--vowel); }
+.keyword { font-size: 1.6rem; margin: .4rem 0 1rem; }
+.keyword .pic { font-size: 3rem; vertical-align: middle; margin-right: .3rem; }
+.prompt { font-size: 1.5rem; margin: .5rem 0 1rem; }
+.choices { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; margin: 1rem 0; }
+.choice { font-size: 4rem; font-weight: 700; width: 130px; height: 130px; border-radius: 24px; display: flex; align-items: center; justify-content: center; }
+.choice.right { background: var(--box2); border-color: var(--primary); }
+.choice.wrong { opacity: .5; }
+.tiles { display: flex; gap: .6rem; justify-content: center; margin: 1rem 0; }
+.tile { font-size: 4.5rem; font-weight: 700; min-width: 110px; height: 130px; border-radius: 20px; display: flex; align-items: center; justify-content: center; transition: transform .2s, background .2s; }
+.tile.lit { background: var(--box3); transform: translateY(-8px); }
+.feedback { min-height: 2.2rem; font-size: 1.3rem; margin: .5rem 0; }
+.progress-dots { display: flex; gap: 6px; justify-content: center; margin: .3rem 0 0; }
+.progress-dots span { width: 12px; height: 12px; border-radius: 50%; background: var(--box1); }
+.progress-dots span.done { background: var(--primary); }
+.letter-shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 8px; margin-top: .8rem; }
+.lt { border-radius: 12px; padding: .35rem 0; text-align: center; font-size: 1.7rem; font-weight: 700; border: 2px solid var(--border); background: var(--box0); }
+.lt.b1 { background: var(--box1); } .lt.b2 { background: var(--box2); } .lt.b3 { background: var(--box3); }
+.lt.b4 { background: var(--box4); color: #fff; } .lt.b5 { background: var(--box5); color: #fff; }
+.lt.locked { opacity: .35; background: transparent; border-style: dashed; }
+.lt small { display: block; font-size: .65rem; font-weight: 400; }
+.legend { display: flex; gap: .8rem; flex-wrap: wrap; font-size: .8rem; color: var(--muted); margin-top: .6rem; }
+.legend i { display: inline-block; width: 14px; height: 14px; border-radius: 4px; vertical-align: -2px; margin-right: 4px; border: 1px solid var(--border); }
+.tabs { display: flex; gap: .5rem; flex-wrap: wrap; margin: 1rem 0; }
+.tabs button[aria-selected="true"] { background: var(--primary); color: var(--on-primary); border-color: var(--primary); }
+table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+th, td { text-align: left; padding: .45rem .4rem; border-bottom: 1px solid var(--border); vertical-align: middle; }
+.rec-row td:first-child { font-size: 1.8rem; font-weight: 700; width: 70px; }
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--box1); margin-right: 6px; }
+.dot.on { background: var(--primary); }
+.recording { background: var(--vowel) !important; color: #fff !important; border-color: var(--vowel) !important; }
+.note { background: var(--soft); border-radius: 12px; padding: .8rem 1rem; font-size: .95rem; margin: .8rem 0; }
+.celebrate { font-size: 3rem; }
+label { display: block; margin: .9rem 0 .3rem; font-weight: 700; font-size: .95rem; }
+.field-help { font-size: .85rem; color: var(--muted); margin-top: .2rem; }
+.hidden { display: none !important; }
+a { color: var(--calm); }
+@media (max-width: 520px) { .choice { width: 96px; height: 96px; font-size: 3rem; } .tile { min-width: 76px; height: 100px; font-size: 3.2rem; } }
+@media (prefers-reduced-motion: reduce) { .tile { transition: none; } .tile.lit { transform: none; } }
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="brand">Sound Studio<small>Learning Folk · Learning to Read · Stage 1</small></div>
+  <button class="quiet" id="btn-home" aria-label="Home">⌂ Home</button>
+</header>
+<main id="app" aria-live="polite"></main>
+
+<script>
+'use strict';
+
+/* ======================================================================
+   Content: letter groups follow Mini-Book Maker Tier 1 (Orton-Gillingham order)
+   ====================================================================== */
+const GROUPS = [
+  { id: 1, letters: ['m', 's', 'a', 't'], book: 'Letter Sounds: M, S, A, T' },
+  { id: 2, letters: ['b', 'c', 'i', 'f'], book: 'Letter Sounds: B, C, I, F' },
+  { id: 3, letters: ['n', 'o', 'h', 'd'], book: 'Letter Sounds: N, O, H, D' },
+  { id: 4, letters: ['g', 'l', 'e', 'p'], book: 'Letter Sounds: G, L, E, P' },
+  { id: 5, letters: ['r', 'u', 'j', 'k'], book: 'Letter Sounds: R, U, J, K' },
+  { id: 6, letters: ['w', 'y', 'v', 'z', 'x', 'qu'], book: 'Letter Sounds: W, Y, X, Q, Z, V' },
+];
+const MINIBOOK_URL = 'https://thecorcoran.github.io/MiniBook/';
+
+const LETTERS = {
+  m: { sound: '/m/', key: 'moon', pic: '🌙' },     s: { sound: '/s/', key: 'sun', pic: '☀️' },
+  a: { sound: '/a/', key: 'apple', pic: '🍎' },     t: { sound: '/t/', key: 'turtle', pic: '🐢' },
+  b: { sound: '/b/', key: 'bug', pic: '🐛' },       c: { sound: '/k/', key: 'cat', pic: '🐱' },
+  i: { sound: '/i/', key: 'insect', pic: '🐜' },    f: { sound: '/f/', key: 'fish', pic: '🐟' },
+  n: { sound: '/n/', key: 'nut', pic: '🥜' },       o: { sound: '/o/', key: 'octopus', pic: '🐙' },
+  h: { sound: '/h/', key: 'hat', pic: '🎩' },       d: { sound: '/d/', key: 'dog', pic: '🐶' },
+  g: { sound: '/g/', key: 'goat', pic: '🐐' },      l: { sound: '/l/', key: 'leaf', pic: '🍃' },
+  e: { sound: '/e/', key: 'egg', pic: '🥚' },       p: { sound: '/p/', key: 'pig', pic: '🐷' },
+  r: { sound: '/r/', key: 'rabbit', pic: '🐇' },    u: { sound: '/u/', key: 'umbrella', pic: '☂️' },
+  j: { sound: '/j/', key: 'jellyfish', pic: '🪼' }, k: { sound: '/k/', key: 'kite', pic: '🪁' },
+  w: { sound: '/w/', key: 'worm', pic: '🪱' },      y: { sound: '/y/', key: 'yo-yo', pic: '🪀' },
+  v: { sound: '/v/', key: 'van', pic: '🚐' },       z: { sound: '/z/', key: 'zebra', pic: '🦓' },
+  x: { sound: '/ks/', key: 'fox', pic: '🦊', ending: true }, qu: { sound: '/kw/', key: 'queen', pic: '👑' },
+};
+const VOWELS = new Set(['a', 'e', 'i', 'o', 'u']);
+const ORDER = GROUPS.flatMap(g => g.letters);
+
+// Decodable words: short vowels, single consonants, c = /k/, s = /s/ only. No blends (those are Tier 3).
+const WORDS = [...new Set((
+  'at am sat mat it sit fit bit bat cat fat cab tab if fib ' +
+  'not hot dot hat had mad sad dad nod on in tin fin bin him hid dim mom cod cot hit ham can man fan tan ban ' +
+  'pet leg peg get gap lap map nap tap cap pig dig big fig lip hip dip pin pen ten hen den men net met bed ' +
+  'log dog fog hog pot top mop hop pop got lid lit lot pat pan ' +
+  'run rug jug jam kid kit cup cut sun fun bun gum hug mud nut up us red rat rip job jet jog hut tub rub bug dug bus ' +
+  'wig wet web yes yak van vet zip zap box fox six mix wax quit'
+).split(/\s+/).filter(Boolean))];
+
+function tokenize(word) {
+  const out = [];
+  for (let i = 0; i < word.length; i++) {
+    if (word[i] === 'q' && word[i + 1] === 'u') { out.push('qu'); i++; } else out.push(word[i]);
+  }
+  return out;
+}
+
+/* ======================================================================
+   Scheduler: modified Leitner boxes 0-5, after Word Castle's engine
+   ====================================================================== */
+const MIN = 60_000, DAY = 86_400_000;
+const BOX_NAMES = ['new', 'just met', 'learning', 'growing', 'strong', 'known'];
+function startOfDay(ts) { const d = new Date(ts); return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(); }
+function dayKey(ts) { const d = new Date(ts); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function nextDue(box, now) {
+  if (box <= 1) return now + 10 * MIN;
+  const days = { 2: 1, 3: 3, 4: 7, 5: 21 }[box];
+  return startOfDay(now) + days * DAY;
+}
+function grade(item, correct, now) {
+  item.attempts++;
+  item.lastSeen = now;
+  if (correct) {
+    item.correct++;
+    // Within a day a letter can climb to "learning" (box 2); beyond that it only climbs when it was due.
+    if (item.box < 2 || item.due <= now) item.box = Math.min(5, item.box + 1);
+  } else {
+    item.box = 1;
+  }
+  item.due = nextDue(item.box, now);
+  return item;
+}
+
+/* ======================================================================
+   Storage: progress in localStorage, voice recordings in IndexedDB
+   ====================================================================== */
+const STORE_KEY = 'learningfolk.soundstudio.v1';
+function defaultState() {
+  return { v: 1, kid: '', unlockedGroup: 1, items: {}, introducedOn: {}, words: {}, sessions: [],
+    settings: { newPerDay: 2, sessionLength: 10, solo: false } };
+}
+let memoryStore = null;
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (raw) { const s = JSON.parse(raw); return Object.assign(defaultState(), s, { settings: Object.assign(defaultState().settings, s.settings || {}) }); }
+  } catch (e) { if (memoryStore) return memoryStore; }
+  return memoryStore || defaultState();
+}
+function saveState() {
+  memoryStore = state;
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) { /* storage unavailable: keep in memory */ }
+}
+let state = loadState();
+
+const audioDB = (() => {
+  const mem = new Map();
+  let dbp = null;
+  function open() {
+    if (dbp) return dbp;
+    dbp = new Promise((resolve) => {
+      try {
+        const req = indexedDB.open('learningfolk-soundstudio', 1);
+        req.onupgradeneeded = () => req.result.createObjectStore('audio');
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => resolve(null);
+      } catch (e) { resolve(null); }
+    });
+    return dbp;
+  }
+  async function tx(mode, fn) {
+    const db = await open();
+    if (!db) return fn(null);
+    return new Promise((resolve) => {
+      try {
+        const t = db.transaction('audio', mode); const store = t.objectStore('audio');
+        const r = fn(store); t.oncomplete = () => resolve(r && r.result); t.onerror = () => resolve(null);
+      } catch (e) { resolve(fn(null)); }
+    });
+  }
+  return {
+    async get(key) { if (mem.has(key)) return mem.get(key); const v = await tx('readonly', s => s ? s.get(key) : null); if (v) mem.set(key, v); return v || null; },
+    async put(key, blob) { mem.set(key, blob); await tx('readwrite', s => s ? s.put(blob, key) : null); },
+    async del(key) { mem.delete(key); await tx('readwrite', s => s ? s.delete(key) : null); },
+    async keys() { const k = await tx('readonly', s => s ? s.getAllKeys() : null); return new Set([...(k || []), ...mem.keys()]); },
+  };
+})();
+let recordedKeys = new Set();
+audioDB.keys().then(k => { recordedKeys = k; if (view === 'home') render(); });
+
+/* ======================================================================
+   Sound: recorded voice first, device voice as fallback
+   ====================================================================== */
+let currentAudio = null;
+function stopAudio() { if (currentAudio) { currentAudio.pause(); currentAudio = null; } try { speechSynthesis.cancel(); } catch (e) {} }
+function speak(text, rate = 0.85) {
+  return new Promise((resolve) => {
+    try {
+      if (!('speechSynthesis' in window)) return resolve(false);
+      const u = new SpeechSynthesisUtterance(text); u.rate = rate; u.lang = 'en-US';
+      u.onend = () => resolve(true); u.onerror = () => resolve(false);
+      speechSynthesis.speak(u);
+      setTimeout(() => resolve(true), 4000);
+    } catch (e) { resolve(false); }
+  });
+}
+async function playBlob(blob) {
+  return new Promise((resolve) => {
+    try {
+      const url = URL.createObjectURL(blob); const a = new Audio(url); currentAudio = a;
+      a.onended = () => { URL.revokeObjectURL(url); resolve(true); }; a.onerror = () => resolve(false);
+      a.play().catch(() => resolve(false));
+    } catch (e) { resolve(false); }
+  });
+}
+function hasVoice(letter) { return recordedKeys.has('sound:' + letter); }
+// Plays the letter's sound. Without a recording, says the keyword instead (device voices can't say pure sounds).
+async function playLetter(letter) {
+  stopAudio();
+  const blob = hasVoice(letter) ? await audioDB.get('sound:' + letter) : null;
+  if (blob) return playBlob(blob);
+  return speak(LETTERS[letter].key);
+}
+async function playWord(word) {
+  stopAudio();
+  const blob = recordedKeys.has('word:' + word) ? await audioDB.get('word:' + word) : null;
+  if (blob) return playBlob(blob);
+  return speak(word, 0.8);
+}
+let actx = null;
+function chime(good = true) {
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const notes = good ? [523.25, 659.25] : [392];
+    notes.forEach((f, i) => {
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = 'sine'; o.frequency.value = f;
+      const t0 = actx.currentTime + i * 0.12;
+      g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.12, t0 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.35);
+      o.connect(g).connect(actx.destination); o.start(t0); o.stop(t0 + 0.4);
+    });
+  } catch (e) {}
+}
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+/* ======================================================================
+   Session building
+   ====================================================================== */
+function unlockedLetters() { return GROUPS.filter(g => g.id <= state.unlockedGroup).flatMap(g => g.letters); }
+function learnedLetters() { return ORDER.filter(l => state.items[l]); }
+function availableWords() {
+  const known = new Set(learnedLetters().filter(l => state.items[l].box >= 2));
+  return WORDS.filter(w => tokenize(w).every(t => known.has(t)));
+}
+function introducedToday(now) { const k = dayKey(now); return Object.values(state.introducedOn).filter(d => d === k).length; }
+
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+function buildSession(now = Date.now()) {
+  const q = [];
+  const learned = learnedLetters();
+  const len = state.settings.sessionLength;
+  // 1. New letters, in order, within unlocked groups
+  const room = Math.max(0, state.settings.newPerDay - introducedToday(now));
+  const fresh = unlockedLetters().filter(l => !state.items[l]).slice(0, room);
+  // 2. Reviews: due first (lowest box first), then fill with the least-known letters
+  const due = learned.filter(l => state.items[l].due <= now).sort((a, b) => state.items[a].box - state.items[b].box || state.items[a].due - state.items[b].due);
+  const extra = learned.filter(l => !due.includes(l)).sort((a, b) => state.items[a].box - state.items[b].box);
+  const reviewCount = Math.max(0, len - fresh.length * 2);
+  const reviews = due.concat(extra).slice(0, reviewCount);
+  const pool = learned.concat(fresh);
+  fresh.forEach(l => { q.push({ type: 'teach', letter: l }); q.push({ type: pickCheck(pool.length), letter: l }); });
+  shuffle(reviews).forEach(l => q.push({ type: pickCheck(pool.length), letter: l }));
+  // 3. Blending: up to two words once words are decodable
+  const words = shuffle(availableWords().slice()).sort((a, b) => (state.words[a] || 0) - (state.words[b] || 0)).slice(0, 2);
+  words.forEach(w => q.push({ type: 'blend', word: w }));
+  return q;
+}
+function pickCheck(poolSize) {
+  if (poolSize < 3) return state.settings.solo ? 'teachAgain' : 'say';
+  if (state.settings.solo) return 'find';
+  return Math.random() < 0.6 ? 'find' : 'say';
+}
+
+function checkUnlock() {
+  const g = GROUPS.find(x => x.id === state.unlockedGroup);
+  if (!g || state.unlockedGroup >= GROUPS.length + 1) return null;
+  const done = g.letters.every(l => state.items[l] && state.items[l].box >= 3);
+  if (done) {
+    state.unlockedGroup = Math.min(GROUPS.length + 1, state.unlockedGroup + 1);
+    saveState();
+    return g;
+  }
+  return null;
+}
+
+/* ======================================================================
+   UI
+   ====================================================================== */
+const app = document.getElementById('app');
+let view = 'home';
+let session = null;
+const h = (html) => { app.innerHTML = html; };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function letterHTML(l, withUpper = true) {
+  const cls = VOWELS.has(l) ? 'vowel' : '';
+  const upper = l === 'qu' ? 'Qu' : l.toUpperCase();
+  return `<span class="${cls}">${esc(l)}</span>${withUpper ? `<span class="upper">${esc(upper)}</span>` : ''}`;
+}
+function shelfHTML() {
+  const unlocked = new Set(unlockedLetters());
+  return `<div class="letter-shelf">${ORDER.map(l => {
+    const it = state.items[l];
+    const cls = it ? 'b' + it.box : (unlocked.has(l) ? '' : 'locked');
+    return `<div class="lt ${cls}" title="${it ? BOX_NAMES[it.box] : (unlocked.has(l) ? 'coming up' : 'later')}">${esc(l)}<small>${it ? BOX_NAMES[it.box] : (unlocked.has(l) ? 'next' : '')}</small></div>`;
+  }).join('')}</div>
+  <div class="legend">${BOX_NAMES.slice(1).map((n, i) => `<span><i style="background:var(--box${i + 1})"></i>${n}</span>`).join('')}</div>`;
+}
+
+function renderHome() {
+  view = 'home';
+  const name = state.kid ? esc(state.kid) : 'friend';
+  const learned = learnedLetters().length;
+  const missingVoice = unlockedLetters().filter(l => !hasVoice(l)).length;
+  const allDone = state.unlockedGroup > GROUPS.length && ORDER.every(l => state.items[l] && state.items[l].box >= 4);
+  h(`
+    <div class="card center">
+      <p class="prompt">Hello, ${name}!</p>
+      <button class="primary" id="go" style="font-size:1.4rem;padding:1rem 2.2rem">▶ Start today's sounds</button>
+      <p class="muted" style="margin-top:1rem">${learned ? `${learned} of ${ORDER.length} letter sounds met so far.` : 'We start with m, s, a and t.'}</p>
+      ${allDone ? '<p>Every letter sound is strong. Time for the Tier 2 mini-books!</p>' : ''}
+    </div>
+    <div class="card">
+      <strong>Letter sounds</strong>
+      ${shelfHTML()}
+    </div>
+    ${missingVoice ? `<div class="note">Grown-ups: ${missingVoice} sound${missingVoice > 1 ? 's' : ''} still use the device voice, which can only say the picture word (like "moon"), not the sound itself. Record your own voice under <b>Grown-ups</b> for the best practice.</div>` : ''}
+    <div class="row"><button id="grownups">Grown-ups</button></div>
+  `);
+  document.getElementById('go').onclick = startSession;
+  document.getElementById('grownups').onclick = () => gate(renderParent);
+}
+
+function startSession() {
+  const q = buildSession();
+  session = { queue: q, i: 0, correct: 0, total: 0, unlocked: [], requeued: new Set() };
+  if (!q.length) { h(`<div class="card center"><p class="prompt">Nothing to practice right now.</p><button class="primary" id="back">Home</button></div>`); document.getElementById('back').onclick = renderHome; return; }
+  nextStep();
+}
+function dotsHTML() {
+  return `<div class="progress-dots" aria-label="Step ${session.i + 1} of ${session.queue.length}">${session.queue.map((_, i) => `<span class="${i < session.i ? 'done' : ''}"></span>`).join('')}</div>`;
+}
+function nextStep() {
+  stopAudio();
+  if (session.i >= session.queue.length) return renderDone();
+  const step = session.queue[session.i];
+  view = 'session';
+  ({ teach: renderTeach, teachAgain: renderTeach, find: renderFind, say: renderSay, blend: renderBlend })[step.type](step);
+}
+function advance() { session.i++; nextStep(); }
+function record(letter, correct) {
+  const now = Date.now();
+  if (!state.items[letter]) { state.items[letter] = { box: 0, due: now, attempts: 0, correct: 0, lastSeen: 0 }; state.introducedOn[letter] = dayKey(now); }
+  grade(state.items[letter], correct, now);
+  session.total++; if (correct) session.correct++;
+  if (!correct && !session.requeued.has(letter)) {
+    session.requeued.add(letter);
+    session.queue.push({ type: learnedLetters().length >= 3 ? 'find' : 'teachAgain', letter });
+  }
+  const g = checkUnlock(); if (g) session.unlocked.push(g);
+  saveState();
+}
+
+function renderTeach(step) {
+  const l = step.letter, L = LETTERS[l];
+  const again = step.type === 'teachAgain';
+  h(`<div class="card center">
+      ${dotsHTML()}
+      <p class="muted">${again ? 'Let’s hear it again' : 'A new sound!'}</p>
+      <div class="big-letter">${letterHTML(l)}</div>
+      <div class="keyword"><span class="pic">${L.pic}</span>${esc(L.key)}</div>
+      <p class="prompt">${hasVoice(l) ? `<b>${esc(l)}</b> says ${esc(L.sound)}. Say it with me!` : `<b>${esc(l)}</b> says ${esc(L.sound)}${L.ending ? ', at the end of' : ', like the start of'} <i>${esc(L.key)}</i>.`}</p>
+      <div class="row"><button id="hear">🔊 Hear it</button><button class="primary" id="next">${again ? 'I said it' : 'Next'}</button></div>
+    </div>`);
+  document.getElementById('hear').onclick = () => playLetter(l);
+  document.getElementById('next').onclick = () => { if (!state.items[l]) record(l, true); else if (again) record(l, true); advance(); };
+  setTimeout(() => playLetter(l), 350);
+}
+
+function renderFind(step) {
+  const l = step.letter, L = LETTERS[l];
+  const pool = learnedLetters().concat(state.items[l] ? [] : [l]).filter(x => x !== l);
+  const n = pool.length >= 5 ? 3 : 2;
+  const choices = shuffle([l, ...shuffle(pool.slice()).slice(0, n)]);
+  const voiced = hasVoice(l);
+  h(`<div class="card center">
+      ${dotsHTML()}
+      <p class="prompt">${voiced ? 'Listen. Which letter makes this sound?' : `Which letter does <span class="pic">${L.pic}</span> <b>${esc(L.key)}</b> ${L.ending ? 'end' : 'start'} with?`}</p>
+      <div class="row"><button id="hear">🔊 Hear it again</button></div>
+      <div class="choices">${choices.map(c => `<button class="choice" data-c="${esc(c)}">${letterHTML(c, false)}</button>`).join('')}</div>
+      <div class="feedback" id="fb"></div>
+      <div class="row"><button class="primary hidden" id="next">Next</button></div>
+    </div>`);
+  document.getElementById('hear').onclick = () => playLetter(l);
+  let answered = false;
+  app.querySelectorAll('.choice').forEach(btn => btn.onclick = async () => {
+    if (answered) return; answered = true;
+    const c = btn.dataset.c, ok = c === l;
+    app.querySelectorAll('.choice').forEach(b => { if (b.dataset.c === l) b.classList.add('right'); else b.classList.add('wrong'); b.disabled = b.dataset.c !== l; });
+    document.getElementById('fb').innerHTML = ok ? `Yes! <b>${esc(l)}</b> says ${esc(L.sound)}.` : `That one is <b>${esc(c)}</b>. This is <b>${esc(l)}</b>, ${esc(L.sound)}.`;
+    record(l, ok);
+    chime(ok);
+    await sleep(450); playLetter(l);
+    document.getElementById('next').classList.remove('hidden'); document.getElementById('next').focus();
+  });
+  document.getElementById('next').onclick = advance;
+  setTimeout(() => playLetter(l), 350);
+}
+
+function renderSay(step) {
+  const l = step.letter, L = LETTERS[l];
+  h(`<div class="card center">
+      ${dotsHTML()}
+      <p class="prompt">What sound does this letter make?</p>
+      <div class="big-letter">${letterHTML(l, false)}</div>
+      <p class="muted">Grown-up: listen, then tap.</p>
+      <div class="row">
+        <button id="hear">🔊 Check</button>
+        <button id="notyet">Not yet</button>
+        <button class="primary" id="got">✓ Got it</button>
+      </div>
+    </div>`);
+  document.getElementById('hear').onclick = () => playLetter(l);
+  document.getElementById('got').onclick = () => { record(l, true); chime(true); advance(); };
+  document.getElementById('notyet').onclick = async () => { record(l, false); await playLetter(l); advance(); };
+}
+
+function renderBlend(step) {
+  const w = step.word, toks = tokenize(w);
+  h(`<div class="card center">
+      ${dotsHTML()}
+      <p class="prompt">Say each sound, then say them fast.</p>
+      <div class="tiles">${toks.map((t, i) => `<button class="tile" data-i="${i}">${letterHTML(t, false)}</button>`).join('')}</div>
+      <div class="row"><button id="slide">👉 Slide through the sounds</button></div>
+      <div class="feedback" id="fb"></div>
+      <div class="row">
+        <button id="word">🔊 Hear the word</button>
+        <button class="primary" id="next">${state.settings.solo ? 'Next' : '✓ Read it'}</button>
+      </div>
+    </div>`);
+  const tiles = [...app.querySelectorAll('.tile')];
+  const lightOnly = i => tiles.forEach((t, j) => t.classList.toggle('lit', j === i));
+  tiles.forEach((t, i) => t.onclick = async () => { lightOnly(i); await playLetter(toks[i]); });
+  let sliding = false;
+  document.getElementById('slide').onclick = async () => {
+    if (sliding) return; sliding = true;
+    const mine = session.i;
+    for (let i = 0; i < toks.length; i++) { if (session.i !== mine) return; lightOnly(i); await playLetter(toks[i]); await sleep(250); }
+    if (session.i !== mine) return;
+    lightOnly(-1); tiles.forEach(t => t.classList.add('lit'));
+    const fb = document.getElementById('fb'); if (fb) fb.textContent = 'Now say it fast!';
+    sliding = false;
+  };
+  document.getElementById('word').onclick = async () => { tiles.forEach(t => t.classList.add('lit')); document.getElementById('fb').innerHTML = `<b>${esc(w)}</b>`; await playWord(w); };
+  document.getElementById('next').onclick = () => { state.words[w] = (state.words[w] || 0) + 1; saveState(); chime(true); advance(); };
+}
+
+function renderDone() {
+  view = 'done';
+  state.sessions.push({ date: dayKey(Date.now()), steps: session.queue.length, correct: session.correct, total: session.total });
+  if (state.sessions.length > 400) state.sessions = state.sessions.slice(-400);
+  saveState();
+  const books = session.unlocked.map(g => `<li><b>${esc(g.book)}</b> (Mini-Book Tier 1, group ${g.id})</li>`).join('');
+  h(`<div class="card center">
+      <div class="celebrate">🌟</div>
+      <p class="prompt">All done for today!</p>
+      ${session.unlocked.length ? `<div class="note" style="text-align:left">A whole group of sounds is growing well. Time to print and read its mini-book together:<ul>${books}</ul><a href="${MINIBOOK_URL}" target="_blank" rel="noopener">Open Mini-Book Maker</a></div>` : ''}
+      ${shelfHTML()}
+      <div class="row" style="margin-top:1rem"><button class="primary" id="home">Home</button></div>
+    </div>`);
+  document.getElementById('home').onclick = renderHome;
+}
+
+/* ---------- Grown-ups ---------- */
+function gate(then) {
+  const a = 3 + Math.floor(Math.random() * 7), b = 4 + Math.floor(Math.random() * 6);
+  h(`<div class="card center"><p class="prompt">Grown-ups only</p><p>What is ${a} + ${b}?</p>
+      <div class="row"><input id="ans" inputmode="numeric" aria-label="Answer" style="width:6rem;text-align:center"><button class="primary" id="ok">Enter</button></div>
+      <div class="feedback" id="fb"></div><button class="quiet" id="cancel">Back</button></div>`);
+  const ans = document.getElementById('ans'); ans.focus();
+  const tryIt = () => { if (parseInt(ans.value, 10) === a + b) then(); else { document.getElementById('fb').textContent = 'Not quite. Try again.'; ans.value = ''; ans.focus(); } };
+  document.getElementById('ok').onclick = tryIt;
+  ans.onkeydown = e => { if (e.key === 'Enter') tryIt(); };
+  document.getElementById('cancel').onclick = renderHome;
+}
+
+let parentTab = 'record';
+function renderParent() {
+  view = 'parent';
+  h(`<div class="card">
+      <p class="prompt" style="margin-top:0">Grown-ups</p>
+      <div class="tabs" role="tablist">
+        ${[['record', 'Record sounds'], ['progress', 'Progress'], ['settings', 'Settings'], ['about', 'How it works']].map(([k, n]) => `<button class="small" role="tab" aria-selected="${parentTab === k}" data-tab="${k}">${n}</button>`).join('')}
+      </div>
+      <div id="tab"></div>
+    </div>`);
+  app.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { parentTab = b.dataset.tab; renderParent(); });
+  ({ record: tabRecord, progress: tabProgress, settings: tabSettings, about: tabAbout })[parentTab](document.getElementById('tab'));
+}
+
+let mediaRec = null;
+async function startRecording(onDone) {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') throw new Error('unsupported');
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  const chunks = [];
+  const rec = new MediaRecorder(stream);
+  rec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+  rec.onstop = () => { stream.getTracks().forEach(t => t.stop()); onDone(new Blob(chunks, { type: rec.mimeType || 'audio/webm' })); };
+  rec.start();
+  mediaRec = rec;
+  setTimeout(() => { if (rec.state === 'recording') rec.stop(); }, 4000);
+  return rec;
+}
+
+function tabRecord(el) {
+  el.innerHTML = `
+    <div class="note">Tap <b>Record</b>, say just the sound, and tap <b>Stop</b>. Keep it short and pure: "mmm", not "muh"; for stops like /t/ and /b/, a crisp sound with no "uh" after. Recording stops on its own after 4 seconds. Your voice stays on this device.</div>
+    <div class="feedback" id="recmsg"></div>
+    <table><tbody>${ORDER.map(l => `<tr class="rec-row">
+      <td>${letterHTML(l, false)}</td>
+      <td><span class="dot ${hasVoice(l) ? 'on' : ''}"></span>${esc(LETTERS[l].sound)} <span class="muted">· ${LETTERS[l].pic} ${esc(LETTERS[l].key)}</span></td>
+      <td style="text-align:right;white-space:nowrap">
+        <button class="small" data-rec="${esc(l)}">● Record</button>
+        <button class="small" data-play="${esc(l)}" ${hasVoice(l) ? '' : 'disabled'}>▶</button>
+        <button class="small quiet" data-del="${esc(l)}" ${hasVoice(l) ? '' : 'disabled'} aria-label="Delete recording">✕</button>
+      </td></tr>`).join('')}</tbody></table>`;
+  const msg = el.querySelector('#recmsg');
+  el.querySelectorAll('[data-rec]').forEach(btn => btn.onclick = async () => {
+    const l = btn.dataset.rec;
+    if (mediaRec && mediaRec.state === 'recording') { mediaRec.stop(); return; }
+    try {
+      btn.textContent = '■ Stop'; btn.classList.add('recording');
+      await startRecording(async (blob) => {
+        await audioDB.put('sound:' + l, blob); recordedKeys.add('sound:' + l);
+        mediaRec = null; tabRecord(el); el.querySelector('#recmsg').textContent = `Saved the sound for ${l}.`;
+        playBlob(blob);
+      });
+    } catch (e) {
+      btn.textContent = '● Record'; btn.classList.remove('recording');
+      msg.textContent = 'The microphone isn’t available here. Allow microphone access, or open the installed app, and try again.';
+    }
+  });
+  el.querySelectorAll('[data-play]').forEach(b => b.onclick = () => playLetter(b.dataset.play));
+  el.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => { await audioDB.del('sound:' + b.dataset.del); recordedKeys.delete('sound:' + b.dataset.del); tabRecord(el); });
+}
+
+function tabProgress(el) {
+  const recent = state.sessions.slice(-30);
+  const days = new Set(state.sessions.filter(s => Date.now() - new Date(s.date).getTime() < 14 * DAY).map(s => s.date)).size;
+  const words = Object.keys(state.words).length;
+  el.innerHTML = `
+    <p>${learnedLetters().length} of ${ORDER.length} sounds met · practiced on ${days} of the last 14 days · ${words} word${words === 1 ? '' : 's'} blended.</p>
+    ${shelfHTML()}
+    <table style="margin-top:1rem"><thead><tr><th>Group</th><th>Letters</th><th>Mini-book</th></tr></thead><tbody>
+      ${GROUPS.map(g => `<tr><td>${g.id}</td><td>${g.letters.map(l => letterHTML(l, false)).join(' ')}</td>
+        <td>${g.id < state.unlockedGroup ? '✓ Ready to read' : g.id === state.unlockedGroup ? 'Learning now' : '<span class="muted">Later</span>'}</td></tr>`).join('')}
+    </tbody></table>
+    <p class="field-help">A group's mini-book is ready when every letter in it reaches "growing" (remembered on a later day). The <a href="${MINIBOOK_URL}" target="_blank" rel="noopener">Mini-Book Maker</a> prints it on one sheet.</p>
+    ${recent.length ? `<p class="field-help">Recent sessions: ${recent.slice(-7).map(s => `${s.date} (${s.correct}/${s.total})`).join(', ')}</p>` : ''}`;
+}
+
+function tabSettings(el) {
+  const s = state.settings;
+  el.innerHTML = `
+    <label for="kid">Child's name</label><input id="kid" value="${esc(state.kid)}" maxlength="30">
+    <label for="np">New sounds per day</label>
+    <select id="np">${[1, 2, 3].map(n => `<option ${s.newPerDay === n ? 'selected' : ''}>${n}</option>`).join('')}</select>
+    <div class="field-help">Two is a good pace for most children. One if it feels like a lot.</div>
+    <label for="sl">Practice length</label>
+    <select id="sl">${[[6, 'Short (about 3 minutes)'], [10, 'Regular (about 5 minutes)'], [14, 'Long (about 8 minutes)']].map(([n, t]) => `<option value="${n}" ${s.sessionLength === n ? 'selected' : ''}>${t}</option>`).join('')}</select>
+    <label><input type="checkbox" id="solo" ${s.solo ? 'checked' : ''}> Child practices alone</label>
+    <div class="field-help">Turns off the "say it" cards that need a grown-up to listen.</div>
+    <div class="row" style="justify-content:flex-start;margin-top:1rem"><button class="primary" id="save">Save</button><span id="saved" class="muted"></span></div>
+    <hr style="border:none;border-top:1px solid var(--border);margin:1.5rem 0">
+    <label>Pace</label>
+    <div class="row" style="justify-content:flex-start"><button class="small" id="unlock" ${state.unlockedGroup > GROUPS.length ? 'disabled' : ''}>Open the next group now</button></div>
+    <div class="field-help">For a child who already knows some sounds. Currently on group ${Math.min(state.unlockedGroup, GROUPS.length)} of ${GROUPS.length}.</div>
+    <label>Move progress to another device</label>
+    <div class="row" style="justify-content:flex-start"><button class="small" id="export">Save progress file</button><button class="small" id="import">Load progress file</button><input type="file" id="file" accept="application/json" class="hidden"></div>
+    <div class="field-help">Progress only. Voice recordings stay on each device.</div>
+    <div class="feedback" id="iomsg"></div>
+    <label>Start over</label>
+    <div class="row" style="justify-content:flex-start"><button class="small" id="reset">Reset progress</button><button class="small hidden" id="reset2" style="border-color:var(--vowel);color:var(--vowel)">Yes, erase all progress</button></div>`;
+  el.querySelector('#save').onclick = () => {
+    state.kid = el.querySelector('#kid').value.trim();
+    s.newPerDay = parseInt(el.querySelector('#np').value, 10);
+    s.sessionLength = parseInt(el.querySelector('#sl').value, 10);
+    s.solo = el.querySelector('#solo').checked;
+    saveState(); el.querySelector('#saved').textContent = 'Saved.';
+  };
+  el.querySelector('#unlock').onclick = () => { state.unlockedGroup = Math.min(GROUPS.length + 1, state.unlockedGroup + 1); saveState(); tabSettings(el); };
+  el.querySelector('#export').onclick = () => {
+    const blob = new Blob([JSON.stringify({ app: 'learningfolk-soundstudio', exported: new Date().toISOString(), state }, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+    a.download = `sound-studio-${(state.kid || 'progress').replace(/[^a-z0-9]+/gi, '-').toLowerCase()}-${dayKey(Date.now())}.json`;
+    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  };
+  el.querySelector('#import').onclick = () => el.querySelector('#file').click();
+  el.querySelector('#file').onchange = async (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    try {
+      const data = JSON.parse(await f.text());
+      if (data.app !== 'learningfolk-soundstudio' || !data.state || typeof data.state.items !== 'object') throw new Error('bad');
+      state = Object.assign(defaultState(), data.state, { settings: Object.assign(defaultState().settings, data.state.settings || {}) });
+      saveState(); tabSettings(el); el.querySelector('#iomsg').textContent = 'Progress loaded.';
+    } catch (err) { el.querySelector('#iomsg').textContent = 'That file isn’t a Sound Studio progress file.'; }
+  };
+  el.querySelector('#reset').onclick = () => el.querySelector('#reset2').classList.remove('hidden');
+  el.querySelector('#reset2').onclick = () => { const keep = state.settings; state = defaultState(); state.settings = keep; saveState(); tabSettings(el); el.querySelector('#iomsg').textContent = 'Progress erased. Recordings kept.'; };
+}
+
+function tabAbout(el) {
+  el.innerHTML = `
+    <p><b>Sound Studio</b> is stage 1 of the Learning Folk reading path. It teaches the 26 letter sounds in the same order as the Mini-Book Maker's Tier 1 books, then blends them into short real words.</p>
+    <ul>
+      <li><b>A new sound</b>: your child sees the letter, hears the sound and says it back.</li>
+      <li><b>Find it</b>: your child hears a sound and taps the letter. They can do this alone.</li>
+      <li><b>Say it</b>: your child says the sound for a letter and you tap whether they got it.</li>
+      <li><b>Blend</b>: your child taps or slides through a word's sounds, then says it fast.</li>
+    </ul>
+    <p>Sounds come back on a spaced schedule: tomorrow, then in three days, a week, three weeks. A missed sound simply comes back sooner. Nothing is ever lost or punished.</p>
+    <p>When every sound in a group is remembered on a later day, its mini-book is ready to print and read together.</p>
+    <p class="field-help">Everything stays on this device. No accounts, no ads, no tracking.</p>`;
+}
+
+document.getElementById('btn-home').onclick = () => { stopAudio(); if (mediaRec && mediaRec.state === 'recording') mediaRec.stop(); renderHome(); };
+function render() { if (view === 'home') renderHome(); }
+renderHome();
+
+// Offline support when hosted on its own site (not in previews)
+if ('serviceWorker' in navigator && /(^localhost$|github\.io$|learningfolk\.com$)/.test(location.hostname)) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
