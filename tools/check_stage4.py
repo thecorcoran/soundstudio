@@ -20,7 +20,9 @@ def unit_kind(units, i):
        'oo':'oo_u' if ph=='UW' else 'oo_b'}
     if g in m: return m[g]
     if g=='s' and ph=='Z': return 'ok'
-    if g in ('c','g') and ph in ('S','JH'): return 'SOFT'
+    if g in ('c','g') and ph in ('S','JH'): return 'soft'
+    if g=='ie' and ph=='AY': return 'ie'
+    if g in ('ew','ue') and ph in ('UW','Y UW'): return 'ew'
     if g in ('tch','dge','ph','kn','wr','mb','ear','eer','air','are','our','ue','ew','ie','ey','ei','tion','le'): return 'X:'+g
     return 'ok'  # stage 2-3 graphemes
 def check(word, learned):
