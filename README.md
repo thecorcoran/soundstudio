@@ -7,6 +7,7 @@ Stage 1 of the **Learning Folk** reading path: letter sounds and blending for ea
 - Spaced review after Word Castle's engine: boxes 0–5, intervals 1 / 3 / 7 / 21 days; a miss comes back sooner.
 - **Heart words** (a, the, is) taught on their own cards, with the irregular part in gold.
 - **Little books**: five short decodable stories, one opening with each letter group from group 2 on. The picture appears only after the child reads the page; tapping a word plays its sounds.
+- **Starting point**: a three-minute parent check (letters known, a few words) so a child who already knows sounds starts in the right place.
 - **Mixed-up sounds** view for parents: which letter a child tapped when they heard another.
 - When a group reaches "growing" (remembered on a later day), it points to that group's printable mini-book.
 - Grown-ups area (simple math gate): record each sound, see progress, settings, save/load a progress file to move between devices.

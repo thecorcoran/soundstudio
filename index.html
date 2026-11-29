@@ -85,6 +85,7 @@ a { color: var(--calm); }
 .book-text { font-size: clamp(2rem, 7vw, 3rem); line-height: 1.6; margin: .5rem 0; }
 .bw { font-size: inherit; font-weight: 700; border: none; background: transparent; padding: 0 .1em; min-height: auto; border-radius: 10px; }
 .bw.lit { background: var(--box2); }
+.lt.pick { cursor: pointer; font-family: inherit; min-height: 56px; }
 @media (max-width: 520px) { .choice { width: 96px; height: 96px; font-size: 3rem; } .tile { min-width: 76px; height: 100px; font-size: 3.2rem; } }
 @media (prefers-reduced-motion: reduce) { .tile { transition: none; } .tile.lit { transform: none; } }
 </style>
@@ -428,6 +429,7 @@ function renderHome() {
       ${shelfHTML()}
     </div>
     ${bookshelfHTML()}
+    ${learned === 0 ? `<div class="note">Already knows some letter sounds? Grown-ups can find a starting point under <b>Grown-ups → Starting point</b>.</div>` : ''}
     ${missingVoice ? `<div class="note">Grown-ups: ${missingVoice} sound${missingVoice > 1 ? 's' : ''} still use the device voice, which can only say the picture word (like "moon"), not the sound itself. Record your own voice under <b>Grown-ups</b> for the best practice.</div>` : ''}
     <div class="row"><button id="grownups">Grown-ups</button></div>
   `);
@@ -667,12 +669,12 @@ function renderParent() {
   h(`<div class="card">
       <p class="prompt" style="margin-top:0">Grown-ups</p>
       <div class="tabs" role="tablist">
-        ${[['record', 'Record sounds'], ['progress', 'Progress'], ['settings', 'Settings'], ['about', 'How it works']].map(([k, n]) => `<button class="small" role="tab" aria-selected="${parentTab === k}" data-tab="${k}">${n}</button>`).join('')}
+        ${[['record', 'Record sounds'], ['place', 'Starting point'], ['progress', 'Progress'], ['settings', 'Settings'], ['about', 'How it works']].map(([k, n]) => `<button class="small" role="tab" aria-selected="${parentTab === k}" data-tab="${k}">${n}</button>`).join('')}
       </div>
       <div id="tab"></div>
     </div>`);
   app.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { parentTab = b.dataset.tab; renderParent(); });
-  ({ record: tabRecord, progress: tabProgress, settings: tabSettings, about: tabAbout })[parentTab](document.getElementById('tab'));
+  ({ record: tabRecord, place: tabPlace, progress: tabProgress, settings: tabSettings, about: tabAbout })[parentTab](document.getElementById('tab'));
 }
 
 let mediaRec = null;
@@ -754,6 +756,50 @@ function confusionsHTML() {
   }).join('')}</tbody></table>
   <p class="field-help">A pair that keeps showing up (like short e and short i, or b and d) is worth a few minutes off-screen: say both sounds, feel the mouth shape, write the letters in sand or flour.</p>`;
 }
+const PLACE_WORDS = ['mat', 'sit', 'hop', 'bed', 'fun'];
+function tabPlace(el) {
+  const picked = new Set(ORDER.filter(l => state.items[l] && state.items[l].box >= 3));
+  const read = new Set();
+  const draw = () => {
+    el.innerHTML = `
+      <div class="note"><b>Find your child's starting point</b> (about 3 minutes). Point to each letter and ask, "What sound does this make?" Tap the ones your child says correctly: the sound, not the letter name. Skip any they hesitate on; the app will teach those.</div>
+      <div class="letter-shelf" role="group" aria-label="Letters your child knows">${ORDER.map(l => `<button class="lt pick ${picked.has(l) ? 'b3' : ''}" data-l="${esc(l)}" aria-pressed="${picked.has(l)}">${letterHTML(l, false)}</button>`).join('')}</div>
+      <div class="row" style="justify-content:flex-start;margin-top:.6rem"><button class="small" id="all">Select all</button><button class="small" id="none">Clear</button><span class="muted">${picked.size} of ${ORDER.length} selected</span></div>
+      <p style="margin:1.2rem 0 .3rem"><b>Can they blend?</b> Ask your child to read each word. Tap the ones read correctly.</p>
+      <div class="row" style="justify-content:flex-start">${PLACE_WORDS.map(w => `<button class="pickw ${read.has(w) ? 'primary' : ''}" data-w="${w}" aria-pressed="${read.has(w)}" style="font-size:1.6rem">${w}</button>`).join('')}</div>
+      <div class="note" id="advice">${placeAdvice(picked, read)}</div>
+      <div class="row" style="justify-content:flex-start"><button class="primary" id="apply">Start from here</button><span class="muted" id="placed"></span></div>
+      <p class="field-help">Known sounds are marked "growing" and come back for a quick check over the next few days, so nothing is skipped by mistake. Progress already made is kept.</p>`;
+    el.querySelectorAll('.pick').forEach(b => b.onclick = () => { const l = b.dataset.l; picked.has(l) ? picked.delete(l) : picked.add(l); draw(); });
+    el.querySelectorAll('.pickw').forEach(b => b.onclick = () => { const w = b.dataset.w; read.has(w) ? read.delete(w) : read.add(w); draw(); });
+    el.querySelector('#all').onclick = () => { ORDER.forEach(l => picked.add(l)); draw(); };
+    el.querySelector('#none').onclick = () => { picked.clear(); draw(); };
+    el.querySelector('#apply').onclick = () => { applyPlacement(picked); el.querySelector('#placed').textContent = 'Done. Today\u2019s practice starts from here.'; };
+  };
+  draw();
+}
+function placeAdvice(picked, read) {
+  const n = picked.size, r = read.size;
+  if (n === ORDER.length && r >= 4) return '<b>Suggestion:</b> your child knows every letter sound and can blend. They\u2019re ready for <b>stage 2</b>: the Tier 2 mini-books (first words). Use Sound Studio for a few minutes of review and the little books.';
+  if (n >= 16 && r >= 2) return '<b>Suggestion:</b> most sounds are known and blending is starting. Sound Studio will review the known sounds briefly, teach the rest, and move on to blending and little books quickly.';
+  if (n >= 4) return '<b>Suggestion:</b> some sounds are known. Sound Studio will check those over the next few days and teach new ones two at a time.';
+  return '<b>Suggestion:</b> start at the beginning with m, s, a and t. Two new sounds a day is a good pace.';
+}
+function applyPlacement(picked) {
+  const now = Date.now();
+  let i = 0;
+  ORDER.forEach(l => {
+    if (!picked.has(l)) return;
+    const it = state.items[l];
+    if (it && it.box >= 3) return; // never lower progress
+    // spread the check-ins over the next three days
+    state.items[l] = { box: 3, due: startOfDay(now) + (1 + (i++ % 3)) * DAY, attempts: it ? it.attempts : 0, correct: it ? it.correct : 0, lastSeen: now };
+    if (!state.introducedOn[l]) state.introducedOn[l] = 'placed';
+  });
+  const firstOpen = GROUPS.find(g => g.letters.some(l => !(state.items[l] && state.items[l].box >= 3)));
+  state.unlockedGroup = firstOpen ? Math.max(state.unlockedGroup, firstOpen.id) : GROUPS.length + 1;
+  saveState();
+}
 function tabProgress(el) {
   const recent = state.sessions.slice(-30);
   const days = new Set(state.sessions.filter(s => Date.now() - new Date(s.date).getTime() < 14 * DAY).map(s => s.date)).size;
@@ -829,6 +875,7 @@ function tabAbout(el) {
       <li><b>Say it</b>: your child says the sound for a letter and you tap whether they got it.</li>
       <li><b>Blend</b>: your child taps or slides through a word's sounds, then says it fast.</li>
       <li><b>Heart words</b>: a few common words (<i>a</i>, <i>the</i>, <i>is</i>) that break the rules, learned by heart.</li>
+      <li><b>Starting point</b>: a three-minute check so a child who already knows some sounds doesn't start from scratch.</li>
       <li><b>Little books</b>: short stories using only sounds your child knows. The picture appears after they read, so they decode the words instead of guessing from the picture.</li>
     </ul>
     <p>Sounds come back on a spaced schedule: tomorrow, then in three days, a week, three weeks. A missed sound simply comes back sooner. Nothing is ever lost or punished.</p>
