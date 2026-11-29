@@ -85,6 +85,8 @@ a { color: var(--calm); }
 .book-text { font-size: clamp(2rem, 7vw, 3rem); line-height: 1.6; margin: .5rem 0; }
 .bw { font-size: inherit; font-weight: 700; border: none; background: transparent; padding: 0 .1em; min-height: auto; border-radius: 10px; }
 .bw.lit { background: var(--box2); }
+.ptiles { margin: .3rem 0; }
+.ptile { display: inline-block; font-weight: 700; padding: .1em .35em; margin: .1em; border-radius: 16px; background: var(--soft); line-height: 1.1; }
 .lt.pick { cursor: pointer; font-family: inherit; min-height: 56px; }
 @media (max-width: 520px) { .choice { width: 96px; height: 96px; font-size: 3rem; } .tile { min-width: 76px; height: 100px; font-size: 3.2rem; } }
 @media (prefers-reduced-motion: reduce) { .tile { transition: none; } .tile.lit { transform: none; } }
@@ -92,7 +94,7 @@ a { color: var(--calm); }
 </head>
 <body>
 <header class="bar">
-  <div class="brand">Sound Studio<small>Learning Folk · Learning to Read · Stage 1</small></div>
+  <div class="brand">Sound Studio<small>Learning Folk · Learning to Read · Stages 1–3</small></div>
   <button class="quiet" id="btn-home" aria-label="Home">⌂ Home</button>
 </header>
 <main id="app" aria-live="polite"></main>
@@ -128,6 +130,384 @@ const LETTERS = {
   v: { sound: '/v/', key: 'van', pic: '🚐' },       z: { sound: '/z/', key: 'zebra', pic: '🦓' },
   x: { sound: '/ks/', key: 'fox', pic: '🦊', ending: true }, qu: { sound: '/kw/', key: 'queen', pic: '👑' },
 };
+// Stage 3 patterns, taught after the letter sounds. Every word and page was checked so that
+// it uses only letters, patterns and blends taught before it (plus heart words a, the, is, I).
+const PATTERNS = [
+ {
+  "id": "sh",
+  "kind": "digraph",
+  "tiles": "sh",
+  "sound": "/sh/",
+  "key": "ship",
+  "pic": "🚢",
+  "words": [
+   "ship",
+   "shop",
+   "fish",
+   "dish",
+   "wish",
+   "shed",
+   "cash",
+   "shut",
+   "rush",
+   "mash"
+  ],
+  "pages": [
+   {
+    "t": "A fish is in the dish.",
+    "pic": "🐟"
+   },
+   {
+    "t": "Josh had a red ship.",
+    "pic": "🚢"
+   }
+  ],
+  "spell": [
+   "ship",
+   "fish"
+  ]
+ },
+ {
+  "id": "ch",
+  "kind": "digraph",
+  "tiles": "ch",
+  "sound": "/ch/",
+  "key": "chop",
+  "pic": "🪓",
+  "words": [
+   "chin",
+   "chip",
+   "chop",
+   "chat",
+   "much",
+   "rich",
+   "such",
+   "chum",
+   "chug",
+   "chess"
+  ],
+  "pages": [
+   {
+    "t": "Chad can chop a log.",
+    "pic": "🪓"
+   },
+   {
+    "t": "The pup had a chip.",
+    "pic": "🍟"
+   }
+  ],
+  "spell": [
+   "chop",
+   "much"
+  ]
+ },
+ {
+  "id": "th",
+  "kind": "digraph",
+  "tiles": "th",
+  "sound": "/th/",
+  "key": "bath",
+  "pic": "🛁",
+  "words": [
+   "this",
+   "that",
+   "then",
+   "them",
+   "with",
+   "bath",
+   "math",
+   "moth",
+   "thin",
+   "thud"
+  ],
+  "pages": [
+   {
+    "t": "Beth is in the bath.",
+    "pic": "🛁"
+   },
+   {
+    "t": "That moth is thin.",
+    "pic": "🦋"
+   }
+  ],
+  "spell": [
+   "that",
+   "bath"
+  ]
+ },
+ {
+  "id": "ck",
+  "kind": "digraph",
+  "tiles": "ck",
+  "sound": "/k/",
+  "key": "duck",
+  "pic": "🦆",
+  "words": [
+   "duck",
+   "back",
+   "sock",
+   "kick",
+   "neck",
+   "pick",
+   "rock",
+   "lock",
+   "sick",
+   "pack"
+  ],
+  "pages": [
+   {
+    "t": "A duck sat on a rock.",
+    "pic": "🦆"
+   },
+   {
+    "t": "Jack got a red sock.",
+    "pic": "🧦"
+   }
+  ],
+  "spell": [
+   "duck",
+   "sock"
+  ]
+ },
+ {
+  "id": "wh",
+  "kind": "digraph",
+  "tiles": "wh",
+  "sound": "/w/",
+  "key": "whiz",
+  "pic": "💨",
+  "words": [
+   "when",
+   "which",
+   "whip",
+   "whiz",
+   "whiff",
+   "whim"
+  ],
+  "pages": [
+   {
+    "t": "When can the pup run?",
+    "pic": "🐶"
+   },
+   {
+    "t": "Which hat is red?",
+    "pic": "🎩"
+   }
+  ],
+  "spell": [
+   "when",
+   "which"
+  ]
+ },
+ {
+  "id": "ng",
+  "kind": "digraph",
+  "tiles": "ng",
+  "sound": "/ng/",
+  "key": "ring",
+  "pic": "💍",
+  "words": [
+   "ring",
+   "sing",
+   "king",
+   "long",
+   "song",
+   "bang",
+   "hung",
+   "wing",
+   "thing",
+   "rang"
+  ],
+  "pages": [
+   {
+    "t": "The king can sing a song.",
+    "pic": "👑"
+   },
+   {
+    "t": "Ding, dong! The bell rang.",
+    "pic": "🔔"
+   }
+  ],
+  "spell": [
+   "ring",
+   "song"
+  ]
+ },
+ {
+  "id": "nk",
+  "kind": "digraph",
+  "tiles": "nk",
+  "sound": "/ngk/",
+  "key": "sink",
+  "pic": "🚰",
+  "words": [
+   "sink",
+   "pink",
+   "bank",
+   "junk",
+   "think",
+   "wink",
+   "honk",
+   "bunk",
+   "tank",
+   "thank"
+  ],
+  "pages": [
+   {
+    "t": "I think the sink is pink.",
+    "pic": "🚰"
+   },
+   {
+    "t": "Hank had a fish tank.",
+    "pic": "🐠"
+   }
+  ],
+  "spell": [
+   "pink",
+   "think"
+  ]
+ },
+ {
+  "id": "lblend",
+  "kind": "blend",
+  "tiles": "bl cl fl gl pl sl",
+  "sound": "two sounds, side by side",
+  "key": "flag",
+  "pic": "🚩",
+  "words": [
+   "flag",
+   "clap",
+   "plan",
+   "slip",
+   "glad",
+   "flip",
+   "clock",
+   "black",
+   "plug",
+   "sled"
+  ],
+  "pages": [
+   {
+    "t": "Glen can clap. Clap, clap!",
+    "pic": "👏"
+   },
+   {
+    "t": "A black flag is on the ship.",
+    "pic": "🏴"
+   }
+  ],
+  "spell": [
+   "flag",
+   "clap"
+  ]
+ },
+ {
+  "id": "rblend",
+  "kind": "blend",
+  "tiles": "br cr dr fr gr tr",
+  "sound": "two sounds, side by side",
+  "key": "frog",
+  "pic": "🐸",
+  "words": [
+   "frog",
+   "crab",
+   "drum",
+   "grin",
+   "trip",
+   "brick",
+   "grass",
+   "dress",
+   "crib",
+   "truck"
+  ],
+  "pages": [
+   {
+    "t": "A frog sat on a brick.",
+    "pic": "🐸"
+   },
+   {
+    "t": "Fred can bang a drum.",
+    "pic": "🥁"
+   }
+  ],
+  "spell": [
+   "frog",
+   "drum"
+  ]
+ },
+ {
+  "id": "sblend",
+  "kind": "blend",
+  "tiles": "sk sm sn sp st sw",
+  "sound": "two sounds, side by side",
+  "key": "stop",
+  "pic": "🛑",
+  "words": [
+   "stop",
+   "spin",
+   "snap",
+   "swim",
+   "skip",
+   "step",
+   "spot",
+   "snug",
+   "smell",
+   "swing"
+  ],
+  "pages": [
+   {
+    "t": "Stan can swim.",
+    "pic": "🏊"
+   },
+   {
+    "t": "Spin, spin, spin! Then stop.",
+    "pic": "🌀"
+   }
+  ],
+  "spell": [
+   "stop",
+   "swim"
+  ]
+ },
+ {
+  "id": "endblend",
+  "kind": "blend",
+  "tiles": "-nd -mp -nt -st -ft -lp",
+  "sound": "two sounds at the end",
+  "key": "hand",
+  "pic": "✋",
+  "words": [
+   "hand",
+   "jump",
+   "tent",
+   "fast",
+   "gift",
+   "milk",
+   "desk",
+   "help",
+   "lamp",
+   "best"
+  ],
+  "pages": [
+   {
+    "t": "Max can jump fast.",
+    "pic": "🏃"
+   },
+   {
+    "t": "I got a gift and a lamp.",
+    "pic": "🎁"
+   }
+  ],
+  "spell": [
+   "hand",
+   "jump"
+  ]
+ }
+];
+const DIGRAPH_IDS = PATTERNS.filter(p => p.kind === 'digraph').map(p => p.id);
+PATTERNS.forEach(p => { if (p.kind === 'digraph') LETTERS[p.id] = { sound: p.sound, key: p.key, pic: p.pic, ending: !p.key.startsWith(p.id) }; });
+const SOUND_ALIAS = { ff: 'f', ll: 'l', ss: 's', zz: 'z' };
+const CONFUSABLE = { sh: ['s', 'h'], ch: ['c', 'h'], th: ['t', 'h'], ck: ['c', 'k'], wh: ['w', 'h'], ng: ['n', 'g'], nk: ['n', 'k'] };
 const VOWELS = new Set(['a', 'e', 'i', 'o', 'u']);
 const ORDER = GROUPS.flatMap(g => g.letters);
 
@@ -146,6 +526,7 @@ const HEART = {
   a:   { part: [0], note: 'Here <b>a</b> says /uh/.' },
   the: { part: [0, 1, 2], note: 'We just know this word: <b>the</b>.' },
   is:  { part: [1], note: 'Here <b>s</b> says /z/.' },
+  i:   { part: [0], note: '<b>I</b> is a word all by itself. It says its name.' },
 };
 
 // Little books: every word is decodable from known sounds, or a heart word. The picture shows after reading.
@@ -168,10 +549,12 @@ const BOOKS = [
 ];
 function wordsOf(text) { return text.split(/\s+/).map(w => ({ show: w, bare: w.toLowerCase().replace(/[^a-z]/g, '') })).filter(w => w.bare); }
 
+const UNITS = ['qu', 'sh', 'ch', 'th', 'wh', 'ck', 'ng', 'nk', 'ff', 'll', 'ss', 'zz'];
 function tokenize(word) {
   const out = [];
   for (let i = 0; i < word.length; i++) {
-    if (word[i] === 'q' && word[i + 1] === 'u') { out.push('qu'); i++; } else out.push(word[i]);
+    const two = word.slice(i, i + 2);
+    if (UNITS.includes(two)) { out.push(two); i++; } else out.push(word[i]);
   }
   return out;
 }
@@ -285,13 +668,15 @@ async function playBlob(blob) {
     } catch (e) { resolve(false); }
   });
 }
-function hasVoice(letter) { return recordedKeys.has('sound:' + letter); }
+function soundKey(t) { return SOUND_ALIAS[t] || t; }
+function hasVoice(letter) { return recordedKeys.has('sound:' + soundKey(letter)); }
 // Plays the letter's sound. Without a recording, says the keyword instead (device voices can't say pure sounds).
 async function playLetter(letter) {
   stopAudio();
-  const blob = hasVoice(letter) ? await audioDB.get('sound:' + letter) : null;
+  const k = soundKey(letter);
+  const blob = hasVoice(k) ? await audioDB.get('sound:' + k) : null;
   if (blob) return playBlob(blob);
-  return speak(LETTERS[letter].key);
+  return speak(LETTERS[k] ? LETTERS[k].key : k);
 }
 async function playWord(word) {
   stopAudio();
@@ -325,7 +710,26 @@ function availableWords() {
   return WORDS.filter(w => tokenize(w).every(t => known.has(t)));
 }
 function knownLetterSet() { return new Set(learnedLetters().filter(l => state.items[l].box >= 2)); }
-function wordReadable(bare, known) { return HEART[bare] ? true : tokenize(bare).every(t => known.has(t)); }
+function wordReadable(bare, known) {
+  if (HEART[bare]) return true;
+  return tokenize(bare).every(t => known.has(soundKey(t)) || (DIGRAPH_IDS.includes(t) && patternKnown(t)));
+}
+// --- Patterns (stage 3) ---
+function pKey(id) { return 'p:' + id; }
+function patternItem(id) { return state.items[pKey(id)]; }
+function patternKnown(id) { const it = patternItem(id); return !!(it && it.box >= 2); }
+function patternsOpen() { return state.patternsOpen || ORDER.every(l => state.items[l] && state.items[l].box >= 3); }
+function learnedPatterns() { return PATTERNS.filter(p => patternItem(p.id)); }
+function nextNewPattern(now) {
+  if (!patternsOpen()) return null;
+  const k = dayKey(now);
+  if (PATTERNS.some(p => state.introducedOn[pKey(p.id)] === k)) return null; // one new pattern a day
+  const idx = PATTERNS.findIndex(p => !patternItem(p.id));
+  if (idx < 0) return null;
+  if (idx > 0 && !patternKnown(PATTERNS[idx - 1].id)) return null; // the last one first needs to stick
+  return PATTERNS[idx];
+}
+function patternBook(p) { return { id: 'p-' + p.id, title: `Reading with ${p.kind === 'digraph' ? p.tiles : p.key}`, pages: p.pages, pattern: p.id }; }
 function availableBooks() {
   const known = knownLetterSet();
   return BOOKS.filter(b => b.pages.every(pg => wordsOf(pg.t).every(w => wordReadable(w.bare, known))));
@@ -336,6 +740,7 @@ function introducedToday(now) { const k = dayKey(now); return Object.values(stat
 function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
 function buildSession(now = Date.now()) {
+  if (patternsOpen()) return buildPatternSession(now);
   const q = [];
   const learned = learnedLetters();
   const len = state.settings.sessionLength;
@@ -360,6 +765,44 @@ function buildSession(now = Date.now()) {
       heartWordsIn(book).filter(w => !state.heartSeen[w]).forEach(w => q.push({ type: 'heart', word: w }));
       q.push({ type: 'book', id: book.id });
     }
+  }
+  return q;
+}
+function buildPatternSession(now) {
+  const q = [];
+  const fresh = nextNewPattern(now);
+  if (fresh) {
+    q.push({ type: 'pteach', id: fresh.id });
+    const digraphsKnown = learnedPatterns().filter(p => p.kind === 'digraph').length + (fresh.kind === 'digraph' ? 1 : 0);
+    if (fresh.kind === 'digraph') {
+      if (digraphsKnown >= 2) q.push({ type: 'pfind', id: fresh.id });
+      else if (!state.settings.solo) q.push({ type: 'psay', id: fresh.id });
+    }
+    const picks = shuffle(fresh.words.slice());
+    picks.slice(0, 3).forEach(w => q.push({ type: 'blend', word: w, pattern: fresh.id }));
+    if (fresh.kind === 'blend') q.push(state.settings.solo ? { type: 'blend', word: picks[3], pattern: fresh.id } : { type: 'pword', id: fresh.id, word: picks[3], pattern: fresh.id });
+    const book = patternBook(fresh);
+    heartWordsIn(book).filter(w => !state.heartSeen[w]).forEach(w => q.push({ type: 'heart', word: w }));
+    q.push({ type: 'book', book });
+    fresh.spell.forEach(w => q.push({ type: 'spell', word: w }));
+  }
+  // Reviews: due patterns first, then the least-known ones, a few a day
+  const learned = learnedPatterns().filter(p => !fresh || p.id !== fresh.id);
+  const due = learned.filter(p => patternItem(p.id).due <= now).sort((a, b) => patternItem(a.id).box - patternItem(b.id).box);
+  const extra = learned.filter(p => !due.includes(p)).sort((a, b) => patternItem(a.id).box - patternItem(b.id).box);
+  const reviews = due.concat(extra).slice(0, fresh ? 3 : 6);
+  reviews.forEach(p => {
+    const word = p.words[Math.floor(Math.random() * p.words.length)];
+    if (p.kind === 'digraph' && !state.settings.solo && Math.random() < 0.4) q.push({ type: 'psay', id: p.id });
+    else if (p.kind === 'digraph' && learned.filter(x => x.kind === 'digraph').length >= 3) q.push({ type: 'pfind', id: p.id });
+    else q.push({ type: state.settings.solo ? 'blend' : 'pword', id: p.id, word, pattern: p.id });
+  });
+  // A couple of letter sounds still due get a quick check
+  ORDER.filter(l => state.items[l] && state.items[l].due <= now).slice(0, 2).forEach(l => q.push({ type: 'find', letter: l }));
+  // No new pattern today: reread a pattern page set
+  if (!fresh && learned.length && state.lastBookDay !== dayKey(now)) {
+    const p = learned.sort((a, b) => (state.booksRead['p-' + a.id] || 0) - (state.booksRead['p-' + b.id] || 0))[0];
+    q.push({ type: 'book', book: patternBook(p) });
   }
   return q;
 }
@@ -404,6 +847,18 @@ function shelfHTML() {
   <div class="legend">${BOX_NAMES.slice(1).map((n, i) => `<span><i style="background:var(--box${i + 1})"></i>${n}</span>`).join('')}</div>`;
 }
 
+const SHELF_LABEL = { lblend: 'fl', rblend: 'fr', sblend: 'st', endblend: 'nd' };
+function patternShelfCardHTML() {
+  const open = patternsOpen();
+  if (!open && !learnedPatterns().length) {
+    const left = ORDER.filter(l => !(state.items[l] && state.items[l].box >= 3)).length;
+    return `<div class="card"><strong>Patterns</strong> <span class="muted">(sh, ch, th, blends…)</span><p class="muted" style="margin:.4rem 0 0">These open when every letter sound is growing. ${left} to go.</p></div>`;
+  }
+  return `<div class="card"><strong>Patterns</strong><div class="letter-shelf">${PATTERNS.map(p => {
+    const it = patternItem(p.id);
+    return `<div class="lt ${it ? 'b' + it.box : ''}" title="${it ? BOX_NAMES[it.box] : 'coming up'}" style="font-size:1.2rem">${esc(SHELF_LABEL[p.id] || p.id)}<small>${it ? BOX_NAMES[it.box] : 'later'}</small></div>`;
+  }).join('')}</div></div>`;
+}
 function bookshelfHTML() {
   const open = new Set(availableBooks().map(b => b.id));
   if (!open.size) return `<div class="card"><strong>Little books</strong><p class="muted" style="margin:.4rem 0 0">The first little book opens once a few more sounds are growing.</p></div>`;
@@ -421,13 +876,17 @@ function renderHome() {
     <div class="card center">
       <p class="prompt">Hello, ${name}!</p>
       <button class="primary" id="go" style="font-size:1.4rem;padding:1rem 2.2rem">▶ Start today's sounds</button>
-      <p class="muted" style="margin-top:1rem">${learned ? `${learned} of ${ORDER.length} letter sounds met so far.` : 'We start with m, s, a and t.'}</p>
-      ${allDone ? '<p>Every letter sound is strong. Time for the Tier 2 mini-books!</p>' : ''}
+      <p class="muted" style="margin-top:1rem">${patternsOpen()
+        ? `${learnedPatterns().length} of ${PATTERNS.length} patterns met so far.`
+        : learned ? `${learned} of ${ORDER.length} letter sounds met so far.` : 'We start with m, s, a and t.'}</p>
+      ${allDone && !patternsOpen() ? '<p>Every letter sound is strong. Time for the Tier 2 mini-books!</p>' : ''}
+      ${patternsOpen() && learnedPatterns().length === PATTERNS.length && PATTERNS.every(p => patternItem(p.id).box >= 4) ? '<p>Every pattern is strong. Time for stage 4: Word Castle and the Level 1 Story Cave adventures!</p>' : ''}
     </div>
     <div class="card">
       <strong>Letter sounds</strong>
       ${shelfHTML()}
     </div>
+    ${patternShelfCardHTML()}
     ${bookshelfHTML()}
     ${learned === 0 ? `<div class="note">Already knows some letter sounds? Grown-ups can find a starting point under <b>Grown-ups → Starting point</b>.</div>` : ''}
     ${missingVoice ? `<div class="note">Grown-ups: ${missingVoice} sound${missingVoice > 1 ? 's' : ''} still use the device voice, which can only say the picture word (like "moon"), not the sound itself. Record your own voice under <b>Grown-ups</b> for the best practice.</div>` : ''}
@@ -452,7 +911,8 @@ function nextStep() {
   if (session.i >= session.queue.length) return renderDone();
   const step = session.queue[session.i];
   view = 'session';
-  ({ teach: renderTeach, teachAgain: renderTeach, find: renderFind, say: renderSay, blend: renderBlend, heart: renderHeart, book: renderBook })[step.type](step);
+  ({ teach: renderTeach, teachAgain: renderTeach, find: renderFind, say: renderSay, blend: renderBlend, heart: renderHeart, book: renderBook,
+     pteach: renderPTeach, pfind: renderPFind, psay: renderPSay, pword: renderPWord, spell: renderSpell })[step.type](step);
 }
 function advance() { session.i++; nextStep(); }
 function record(letter, correct) {
@@ -466,6 +926,120 @@ function record(letter, correct) {
   }
   const g = checkUnlock(); if (g) session.unlocked.push(g);
   saveState();
+}
+
+function precord(id, correct) {
+  const now = Date.now(), k = pKey(id);
+  if (!state.items[k]) { state.items[k] = { box: 0, due: now, attempts: 0, correct: 0, lastSeen: 0 }; state.introducedOn[k] = dayKey(now); }
+  grade(state.items[k], correct, now);
+  session.total++; if (correct) session.correct++;
+  if (!correct && !session.requeued.has(k)) {
+    session.requeued.add(k);
+    const p = PATTERNS.find(x => x.id === id);
+    session.queue.push(p.kind === 'digraph' ? { type: 'psay', id } : { type: 'pword', id, word: p.words[0], pattern: id });
+  }
+  saveState();
+}
+function tilesHTML(p, size) {
+  return p.tiles.split(' ').map(t => `<span class="ptile" style="font-size:${size}">${esc(t)}</span>`).join(' ');
+}
+function renderPTeach(step) {
+  const p = PATTERNS.find(x => x.id === step.id);
+  const isNew = !patternItem(p.id);
+  const dig = p.kind === 'digraph';
+  h(`<div class="card center">
+      ${dotsHTML()}
+      <p class="muted">${isNew ? 'A new pattern!' : 'Remember this one?'}</p>
+      <div class="ptiles">${tilesHTML(p, dig ? 'clamp(5rem,22vw,9rem)' : 'clamp(2rem,7vw,3.2rem)')}</div>
+      <div class="keyword"><span class="pic">${p.pic}</span>${esc(p.key)}</div>
+      <p class="prompt">${dig
+        ? `<b>${esc(p.tiles)}</b> says ${esc(p.sound)}${LETTERS[p.id].ending ? ', like the end of' : ', like the start of'} <i>${esc(p.key)}</i>. Two letters, one sound!`
+        : (p.id === 'endblend'
+          ? `At the end of a word, two consonants can sit side by side. Say both sounds: ha-<b>nd</b>, ju-<b>mp</b>.`
+          : `Two consonants side by side. Say both sounds, quickly: <b>${esc(p.key.slice(0, 2))}</b>… <i>${esc(p.key)}</i>.`)}</p>
+      <div class="row"><button id="hear">🔊 Hear it</button><button class="primary" id="next">Next</button></div>
+    </div>`);
+  document.getElementById('hear').onclick = () => dig ? playLetter(p.id) : playWord(p.key);
+  document.getElementById('next').onclick = () => { if (isNew) precord(p.id, true); advance(); };
+  setTimeout(() => dig ? playLetter(p.id) : playWord(p.key), 350);
+}
+function renderPFind(step) {
+  const p = PATTERNS.find(x => x.id === step.id);
+  const others = learnedPatterns().filter(x => x.kind === 'digraph' && x.id !== p.id).map(x => x.id);
+  const pool = shuffle(others.concat(CONFUSABLE[p.id] || []).filter((v, i, a) => a.indexOf(v) === i));
+  const choices = shuffle([p.id, ...pool.slice(0, 2)]);
+  const voiced = hasVoice(p.id);
+  const L = LETTERS[p.id];
+  h(`<div class="card center">
+      ${dotsHTML()}
+      <p class="prompt">${voiced ? 'Listen. Which letters make this sound?' : `Which letters does <span class="pic">${p.pic}</span> <b>${esc(p.key)}</b> ${L.ending ? 'end' : 'start'} with?`}</p>
+      <div class="row"><button id="hear">🔊 Hear it again</button></div>
+      <div class="choices">${choices.map(c => `<button class="choice" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>
+      <div class="feedback" id="fb"></div>
+      <div class="row"><button class="primary hidden" id="next">Next</button></div>
+    </div>`);
+  document.getElementById('hear').onclick = () => playLetter(p.id);
+  let answered = false;
+  app.querySelectorAll('.choice').forEach(btn => btn.onclick = async () => {
+    if (answered) return; answered = true;
+    const c = btn.dataset.c, ok = c === p.id;
+    app.querySelectorAll('.choice').forEach(b => { b.classList.add(b.dataset.c === p.id ? 'right' : 'wrong'); b.disabled = b.dataset.c !== p.id; });
+    document.getElementById('fb').innerHTML = ok ? `Yes! <b>${esc(p.id)}</b> says ${esc(p.sound)}.` : `That one is <b>${esc(c)}</b>. This is <b>${esc(p.id)}</b>, ${esc(p.sound)}.`;
+    if (!ok) { const k = p.id + '>' + c; state.confusions[k] = (state.confusions[k] || 0) + 1; }
+    precord(p.id, ok); chime(ok);
+    await sleep(450); playLetter(p.id);
+    const n = document.getElementById('next'); n.classList.remove('hidden'); n.focus();
+  });
+  document.getElementById('next').onclick = advance;
+  setTimeout(() => playLetter(p.id), 350);
+}
+function renderPSay(step) {
+  const p = PATTERNS.find(x => x.id === step.id);
+  h(`<div class="card center">
+      ${dotsHTML()}
+      <p class="prompt">What sound do these letters make together?</p>
+      <div class="big-letter">${esc(p.id)}</div>
+      <p class="muted">Grown-up: listen, then tap.</p>
+      <div class="row"><button id="hear">🔊 Check</button><button id="notyet">Not yet</button><button class="primary" id="got">✓ Got it</button></div>
+    </div>`);
+  document.getElementById('hear').onclick = () => playLetter(p.id);
+  document.getElementById('got').onclick = () => { precord(p.id, true); chime(true); advance(); };
+  document.getElementById('notyet').onclick = async () => { precord(p.id, false); await playLetter(p.id); advance(); };
+}
+function renderPWord(step) {
+  h(`<div class="card center">
+      ${dotsHTML()}
+      <p class="prompt">Read this word.</p>
+      <div class="tiles">${tokenize(step.word).map(t => `<span class="tile">${letterHTML(t, false)}</span>`).join('')}</div>
+      <p class="muted">Grown-up: listen, then tap.</p>
+      <div class="row"><button id="hear">🔊 Check</button><button id="notyet">Not yet</button><button class="primary" id="got">✓ Read it</button></div>
+    </div>`);
+  document.getElementById('hear').onclick = () => playWord(step.word);
+  document.getElementById('got').onclick = () => { precord(step.id, true); state.words[step.word] = (state.words[step.word] || 0) + 1; saveState(); chime(true); advance(); };
+  document.getElementById('notyet').onclick = async () => { precord(step.id, false); await playWord(step.word); advance(); };
+}
+function renderSpell(step) {
+  const w = step.word;
+  h(`<div class="card center">
+      ${dotsHTML()}
+      <p class="muted">Spelling on paper</p>
+      <div style="font-size:3rem" aria-hidden="true">✏️</div>
+      <p class="prompt">Listen, then write the word on paper. Say each sound as you write it.</p>
+      <div class="row"><button class="primary" id="hear">🔊 Hear the word</button></div>
+      <div class="tiles hidden" id="ans">${tokenize(w).map(t => `<span class="tile">${letterHTML(t, false)}</span>`).join('')}</div>
+      <div class="row" style="margin-top:.8rem"><button id="show">Show me</button></div>
+      <div class="row hidden" id="judge"><button id="again">Try it again later</button><button class="primary" id="ok">✓ I spelled it</button></div>
+    </div>`);
+  document.getElementById('hear').onclick = () => playWord(w);
+  document.getElementById('show').onclick = () => {
+    document.getElementById('ans').classList.remove('hidden');
+    document.getElementById('show').classList.add('hidden');
+    document.getElementById('judge').classList.remove('hidden');
+  };
+  const done = ok => { state.spelled = state.spelled || {}; const r = state.spelled[w] || { ok: 0, tries: 0 }; r.tries++; if (ok) r.ok++; state.spelled[w] = r; saveState(); if (ok) chime(true); advance(); };
+  document.getElementById('ok').onclick = () => done(true);
+  document.getElementById('again').onclick = () => done(false);
+  setTimeout(() => playWord(w), 350);
 }
 
 function renderTeach(step) {
@@ -564,6 +1138,7 @@ function renderBlend(step) {
 }
 
 function heartWordHTML(w) {
+  if (w === 'i') return `<span style="color:var(--gold)">I</span>`;
   const part = new Set((HEART[w] || { part: [] }).part);
   return [...w].map((ch, i) => part.has(i) ? `<span style="color:var(--gold)">${esc(ch)}</span>` : esc(ch)).join('');
 }
@@ -587,7 +1162,7 @@ function renderHeart(step) {
 }
 
 function renderBook(step) {
-  const book = BOOKS.find(b => b.id === step.id);
+  const book = step.book || BOOKS.find(b => b.id === step.id);
   let page = 0;
   const draw = () => {
     const pg = book.pages[page], last = page === book.pages.length - 1;
@@ -620,6 +1195,7 @@ function renderBook(step) {
       if (!last) { page++; draw(); return; }
       state.booksRead[book.id] = (state.booksRead[book.id] || 0) + 1;
       if (!session.standalone) state.lastBookDay = dayKey(Date.now());
+      if (book.pattern) { state.patternPagesRead = state.patternPagesRead || {}; state.patternPagesRead[book.pattern] = (state.patternPagesRead[book.pattern] || 0) + 1; }
       saveState(); advance();
     };
   };
@@ -697,6 +1273,15 @@ function tabRecord(el) {
     <div class="feedback" id="recmsg"></div>
     <table><tbody>${ORDER.map(l => `<tr class="rec-row">
       <td>${letterHTML(l, false)}</td>
+      <td><span class="dot ${hasVoice(l) ? 'on' : ''}"></span>${esc(LETTERS[l].sound)} <span class="muted">· ${LETTERS[l].pic} ${esc(LETTERS[l].key)}</span></td>
+      <td style="text-align:right;white-space:nowrap">
+        <button class="small" data-rec="${esc(l)}">● Record</button>
+        <button class="small" data-play="${esc(l)}" ${hasVoice(l) ? '' : 'disabled'}>▶</button>
+        <button class="small quiet" data-del="${esc(l)}" ${hasVoice(l) ? '' : 'disabled'} aria-label="Delete recording">✕</button>
+      </td></tr>`).join('')}</tbody></table>
+    <p style="margin:1.4rem 0 .3rem"><b>Pattern sounds</b> <span class="muted">(two letters, one sound)</span></p>
+    <table><tbody>${DIGRAPH_IDS.map(l => `<tr class="rec-row">
+      <td>${esc(l)}</td>
       <td><span class="dot ${hasVoice(l) ? 'on' : ''}"></span>${esc(LETTERS[l].sound)} <span class="muted">· ${LETTERS[l].pic} ${esc(LETTERS[l].key)}</span></td>
       <td style="text-align:right;white-space:nowrap">
         <button class="small" data-rec="${esc(l)}">● Record</button>
@@ -811,6 +1396,9 @@ function tabProgress(el) {
       ${GROUPS.map(g => `<tr><td>${g.id}</td><td>${g.letters.map(l => letterHTML(l, false)).join(' ')}</td>
         <td>${g.id < state.unlockedGroup ? '✓ Ready to read' : g.id === state.unlockedGroup ? 'Learning now' : '<span class="muted">Later</span>'}</td></tr>`).join('')}
     </tbody></table>
+    <table style="margin-top:1rem"><thead><tr><th>Pattern</th><th>Example</th><th>How it's going</th></tr></thead><tbody>
+      ${PATTERNS.map(p => { const it = patternItem(p.id); return `<tr><td><b>${esc(p.tiles)}</b></td><td>${p.pic} ${esc(p.key)}</td><td>${it ? esc(BOX_NAMES[it.box]) + (state.patternPagesRead && state.patternPagesRead[p.id] ? ` · pages read ${state.patternPagesRead[p.id]}×` : '') : (patternsOpen() ? '<span class="muted">coming up</span>' : '<span class="muted">after the letter sounds</span>')}</td></tr>`; }).join('')}
+    </tbody></table>
     ${confusionsHTML()}
     <p class="field-help">A group's mini-book is ready when every letter in it reaches "growing" (remembered on a later day). The <a href="${MINIBOOK_URL}" target="_blank" rel="noopener">Mini-Book Maker</a> prints it on one sheet.</p>
     ${recent.length ? `<p class="field-help">Recent sessions: ${recent.slice(-7).map(s => `${s.date} (${s.correct}/${s.total})`).join(', ')}</p>` : ''}`;
@@ -832,6 +1420,8 @@ function tabSettings(el) {
     <label>Pace</label>
     <div class="row" style="justify-content:flex-start"><button class="small" id="unlock" ${state.unlockedGroup > GROUPS.length ? 'disabled' : ''}>Open the next group now</button></div>
     <div class="field-help">For a child who already knows some sounds. Currently on group ${Math.min(state.unlockedGroup, GROUPS.length)} of ${GROUPS.length}.</div>
+    <div class="row" style="justify-content:flex-start;margin-top:.6rem"><button class="small" id="openpat" ${patternsOpen() ? 'disabled' : ''}>Start the patterns now (sh, ch, th, blends)</button></div>
+    <div class="field-help">For a child who already knows every letter sound. Normally the patterns open on their own.</div>
     <label>Move progress to another device</label>
     <div class="row" style="justify-content:flex-start"><button class="small" id="export">Save progress file</button><button class="small" id="import">Load progress file</button><input type="file" id="file" accept="application/json" class="hidden"></div>
     <div class="field-help">Progress only. Voice recordings stay on each device.</div>
@@ -845,6 +1435,7 @@ function tabSettings(el) {
     s.solo = el.querySelector('#solo').checked;
     saveState(); el.querySelector('#saved').textContent = 'Saved.';
   };
+  el.querySelector('#openpat').onclick = () => { state.patternsOpen = true; saveState(); tabSettings(el); };
   el.querySelector('#unlock').onclick = () => { state.unlockedGroup = Math.min(GROUPS.length + 1, state.unlockedGroup + 1); saveState(); tabSettings(el); };
   el.querySelector('#export').onclick = () => {
     const blob = new Blob([JSON.stringify({ app: 'learningfolk-soundstudio', exported: new Date().toISOString(), state }, null, 2)], { type: 'application/json' });
@@ -874,6 +1465,7 @@ function tabAbout(el) {
       <li><b>Find it</b>: your child hears a sound and taps the letter. They can do this alone.</li>
       <li><b>Say it</b>: your child says the sound for a letter and you tap whether they got it.</li>
       <li><b>Blend</b>: your child taps or slides through a word's sounds, then says it fast.</li>
+      <li><b>Patterns</b> (after the letters): <i>sh, ch, th, ck, wh, ng, nk</i>, then blends like <i>fl</i>, <i>fr</i>, <i>st</i> and <i>-nd</i>. One new pattern a day: hear it, find it, blend words, read two little pages, and write two words on paper.</li>
       <li><b>Heart words</b>: a few common words (<i>a</i>, <i>the</i>, <i>is</i>) that break the rules, learned by heart.</li>
       <li><b>Starting point</b>: a three-minute check so a child who already knows some sounds doesn't start from scratch.</li>
       <li><b>Little books</b>: short stories using only sounds your child knows. The picture appears after they read, so they decode the words instead of guessing from the picture.</li>
