@@ -87,6 +87,8 @@ a { color: var(--calm); }
 .bw.lit { background: var(--box2); }
 .ptiles { margin: .3rem 0; }
 .tile.silent { opacity: .35; }
+.tile.chunk { min-width: auto; padding: 0 .4em; }
+.chunk-gap { align-self: center; color: var(--muted); font-size: 2rem; }
 .ptile { display: inline-block; font-weight: 700; padding: .1em .35em; margin: .1em; border-radius: 16px; background: var(--soft); line-height: 1.1; }
 .lt.pick { cursor: pointer; font-family: inherit; min-height: 56px; }
 @media (max-width: 520px) { .choice { width: 96px; height: 96px; font-size: 3rem; } .tile { min-width: 76px; height: 100px; font-size: 3.2rem; } }
@@ -95,7 +97,7 @@ a { color: var(--calm); }
 </head>
 <body>
 <header class="bar">
-  <div class="brand">Sound Studio<small>Learning Folk · Learning to Read · Stages 1–4</small></div>
+  <div class="brand">Sound Studio<small>Learning Folk · Learning to Read · Stages 1–5</small></div>
   <button class="quiet" id="btn-home" aria-label="Home">⌂ Home</button>
 </header>
 <main id="app" aria-live="polite"></main>
@@ -507,6 +509,22 @@ const PATTERNS = [
 ];
 // Stage 4: silent e, open syllables, y as /ī/, vowel teams, bossy r, oo, ou/ow, oi/oy, aw/au.
 PATTERNS.push(...[{"id": "a_e", "tiles": "a_e", "sound": "/ā/", "key": "cake", "pic": "🎂", "phone": "EY", "words": ["cake", "make", "lake", "gate", "name", "game", "tape", "same", "wave", "snake"], "pages": [{"t": "Jake can bake a cake.", "pic": "🎂"}, {"t": "The snake is in the lake.", "pic": "🐍"}], "spell": ["cake", "name"], "kind": "vowel", "stage": 4}, {"id": "i_e", "tiles": "i_e", "sound": "/ī/", "key": "bike", "pic": "🚲", "phone": "AY", "words": ["bike", "kite", "time", "like", "five", "ride", "hide", "pine", "smile", "line"], "pages": [{"t": "I like to ride the bike.", "pic": "🚲"}, {"t": "Mike had five kites.", "pic": "🪁"}], "spell": ["bike", "time"], "kind": "vowel", "stage": 4}, {"id": "o_e", "tiles": "o_e", "sound": "/ō/", "key": "bone", "pic": "🦴", "phone": "OW", "words": ["bone", "home", "rope", "hole", "nose", "rose", "stone", "joke", "note", "smoke"], "pages": [{"t": "The dog hid a bone in a hole.", "pic": "🦴"}, {"t": "Rose can tell a joke.", "pic": "😄"}], "spell": ["home", "rope"], "kind": "vowel", "stage": 4}, {"id": "u_e", "tiles": "u_e", "sound": "/ū/", "key": "cube", "pic": "🧊", "phone": "Y UW", "words": ["cube", "mule", "cute", "tune", "June", "flute", "rule", "tube", "dune", "use"], "pages": [{"t": "June has a cute mule.", "pic": "🫏"}, {"t": "Luke can make a tune on a flute.", "pic": "🎶"}], "spell": ["cute", "tune"], "kind": "vowel", "stage": 4}, {"id": "ee", "tiles": "ee", "sound": "/ē/", "key": "bee", "pic": "🐝", "phone": "IY", "words": ["bee", "tree", "feet", "see", "green", "sleep", "sheep", "week", "need", "three"], "pages": [{"t": "A bee is on the green tree.", "pic": "🐝"}, {"t": "Three sheep sleep.", "pic": "🐑"}], "spell": ["tree", "feet"], "kind": "vowel", "stage": 4}, {"id": "ea", "tiles": "ea", "sound": "/ē/", "key": "leaf", "pic": "🍃", "phone": "IY", "words": ["leaf", "eat", "sea", "heat", "team", "beach", "seat", "clean", "meat", "dream"], "pages": [{"t": "Dean and Jean eat at the beach.", "pic": "🏖️"}, {"t": "A green leaf is on the seat.", "pic": "🍃"}], "spell": ["eat", "sea"], "kind": "vowel", "stage": 4}, {"id": "open", "tiles": "he go", "sound": "a vowel at the end says its name", "key": "go", "pic": "🚦", "phone": "", "words": ["he", "she", "we", "me", "be", "go", "no", "so", "hi"], "pages": [{"t": "We go to the sea.", "pic": "🌊"}, {"t": "She can see me!", "pic": "👀"}], "spell": ["we", "go"], "kind": "vowel", "stage": 4}, {"id": "y_i", "tiles": "y", "sound": "/ī/ at the end", "key": "fly", "pic": "🦋", "phone": "AY", "words": ["my", "by", "fly", "try", "cry", "sky", "why", "dry", "shy", "spy"], "pages": [{"t": "Why can a bee fly?", "pic": "🐝"}, {"t": "My kite is up in the sky.", "pic": "🪁"}], "spell": ["my", "fly"], "kind": "vowel", "stage": 4}, {"id": "ai", "tiles": "ai", "sound": "/ā/", "key": "rain", "pic": "🌧️", "phone": "EY", "words": ["rain", "mail", "tail", "wait", "paint", "train", "snail", "sail", "nail", "chain"], "pages": [{"t": "The snail is in the rain.", "pic": "🐌"}, {"t": "We wait by the train.", "pic": "🚂"}], "spell": ["rain", "wait"], "kind": "vowel", "stage": 4}, {"id": "ay", "tiles": "ay", "sound": "/ā/ at the end", "key": "hay", "pic": "🌾", "phone": "EY", "words": ["day", "play", "hay", "say", "way", "stay", "gray", "tray", "may", "clay"], "pages": [{"t": "We play in the hay all day.", "pic": "🌾"}, {"t": "May I stay and play?", "pic": "🙂"}], "spell": ["day", "play"], "kind": "vowel", "stage": 4}, {"id": "oa", "tiles": "oa", "sound": "/ō/", "key": "boat", "pic": "⛵", "phone": "OW", "words": ["boat", "goat", "coat", "road", "soap", "toast", "coach", "float", "loaf", "foam"], "pages": [{"t": "The goat is in the boat.", "pic": "🐐"}, {"t": "I eat toast in my coat.", "pic": "🍞"}], "spell": ["boat", "coat"], "kind": "vowel", "stage": 4}, {"id": "ow_o", "tiles": "ow", "sound": "/ō/", "key": "snow", "pic": "❄️", "phone": "OW", "words": ["snow", "grow", "slow", "show", "blow", "low", "bowl", "row", "crow", "throw"], "pages": [{"t": "The snow is slow to melt.", "pic": "❄️"}, {"t": "A crow sat on the bowl.", "pic": "🐦"}], "spell": ["snow", "grow"], "kind": "vowel", "stage": 4}, {"id": "igh", "tiles": "igh", "sound": "/ī/", "key": "night", "pic": "🌙", "phone": "AY", "words": ["night", "light", "high", "right", "bright", "might", "sigh", "tight", "flight"], "pages": [{"t": "The light is bright at night.", "pic": "💡"}, {"t": "The kite is up high.", "pic": "🪁"}], "spell": ["night", "light"], "kind": "vowel", "stage": 4}, {"id": "ar", "tiles": "ar", "sound": "/ar/", "key": "car", "pic": "🚗", "phone": "AA R", "words": ["car", "star", "farm", "park", "barn", "dark", "yard", "shark", "cart", "jar"], "pages": [{"t": "The car is in the barn.", "pic": "🚗"}, {"t": "A star is bright in the dark.", "pic": "⭐"}], "spell": ["car", "farm"], "kind": "vowel", "stage": 4}, {"id": "or", "tiles": "or", "sound": "/or/", "key": "fork", "pic": "🍴", "phone": "AO R", "words": ["fork", "corn", "horn", "storm", "sport", "short", "born", "more", "store", "for"], "pages": [{"t": "We got corn at the store.", "pic": "🌽"}, {"t": "A storm is on the way.", "pic": "⛈️"}], "spell": ["fork", "corn"], "kind": "vowel", "stage": 4}, {"id": "er", "tiles": "er ir ur", "sound": "/er/", "key": "bird", "pic": "🐦", "phone": "ER", "words": ["her", "fern", "bird", "girl", "first", "shirt", "turn", "burn", "hurt", "surf"], "pages": [{"t": "The first bird is on the fern.", "pic": "🐦"}, {"t": "It is her turn.", "pic": "🔄"}], "spell": ["bird", "turn"], "kind": "vowel", "stage": 4}, {"id": "oo_u", "tiles": "oo", "sound": "/oo/ as in moon", "key": "moon", "pic": "🌕", "phone": "UW", "words": ["moon", "food", "zoo", "spoon", "room", "boot", "cool", "pool", "roof", "broom"], "pages": [{"t": "The moon is up. It is cool at night.", "pic": "🌕"}, {"t": "A spoon is in the food.", "pic": "🥄"}], "spell": ["moon", "food"], "kind": "vowel", "stage": 4}, {"id": "oo_b", "tiles": "oo", "sound": "/oo/ as in book", "key": "book", "pic": "📖", "phone": "UH", "words": ["book", "look", "cook", "good", "foot", "wood", "hook", "took", "stood", "wool"], "pages": [{"t": "Look at the good book.", "pic": "📖"}, {"t": "Dad took wood to cook.", "pic": "🪵"}], "spell": ["book", "look"], "kind": "vowel", "stage": 4}, {"id": "ow_ou", "tiles": "ou ow", "sound": "/ow/", "key": "cow", "pic": "🐄", "phone": "AW", "words": ["out", "cow", "loud", "cloud", "round", "town", "brown", "down", "owl", "how"], "pages": [{"t": "The brown cow is out.", "pic": "🐄"}, {"t": "How loud is the owl?", "pic": "🦉"}], "spell": ["out", "cow"], "kind": "vowel", "stage": 4}, {"id": "oi", "tiles": "oi oy", "sound": "/oy/", "key": "coin", "pic": "🪙", "phone": "OY", "words": ["coin", "oil", "boil", "soil", "join", "point", "boy", "toy", "joy", "soy"], "pages": [{"t": "The boy got a toy.", "pic": "🧸"}, {"t": "Point to the coin in the soil.", "pic": "🪙"}], "spell": ["coin", "boy"], "kind": "vowel", "stage": 4}, {"id": "aw", "tiles": "aw au", "sound": "/aw/", "key": "saw", "pic": "🪚", "phone": "AO", "words": ["saw", "paw", "draw", "straw", "yawn", "lawn", "claw", "haul", "fault"], "pages": [{"t": "I saw a dog dig in the lawn.", "pic": "🐕"}, {"t": "Paul can draw a hawk.", "pic": "🦅"}], "spell": ["saw", "draw"], "kind": "vowel", "stage": 4}]);
+// Stage 5: word parts and syllables. Words are written in chunks ("rab|bit"); a ":say" after the last
+// chunk tells the device voice how that ending sounds ("jump|ed:t").
+PATTERNS.push(...[{"id": "s_es", "tiles": "-s -es", "sound": "more than one", "key": "dishes", "pic": "🍽️", "feature": "s", "words": ["cat|s", "dog|s:z", "hat|s", "bug|s:z", "ship|s", "dish|es:iz", "box|es:iz", "fox|es:iz", "wish|es:iz", "bus|es:iz"], "pages": [{"t": "Six cats sat on the boxes.", "pic": "📦"}, {"t": "Three foxes ran past the ships.", "pic": "🦊"}], "spell": ["cats", "dishes"], "kind": "syll", "stage": 5}, {"id": "ing", "tiles": "-ing", "sound": "/ing/", "key": "jumping", "pic": "🦘", "feature": "ing", "words": ["jump|ing", "play|ing", "sing|ing", "read|ing", "sleep|ing", "fish|ing", "help|ing", "eat|ing", "rock|ing", "paint|ing"], "pages": [{"t": "The frog is jumping.", "pic": "🐸"}, {"t": "We are fishing and singing.", "pic": "🎣"}], "spell": ["jumping", "fishing"], "kind": "syll", "stage": 5}, {"id": "ed", "tiles": "-ed", "sound": "/t/, /d/ or /ed/", "key": "jumped", "pic": "🐸", "feature": "ed", "words": ["jump|ed:t", "play|ed:d", "rain|ed:d", "land|ed:id", "help|ed:t", "wish|ed:t", "plant|ed:id", "smell|ed:d", "fill|ed:d", "rest|ed:id"], "pages": [{"t": "Jake jumped and landed in the mud.", "pic": "🐸"}, {"t": "We planted seeds and rested.", "pic": "🌱"}], "spell": ["jumped", "played"], "kind": "syll", "stage": 5}, {"id": "compound", "tiles": "sun + set", "sound": "two small words make one big word", "key": "sunset", "pic": "🌅", "feature": "compound", "words": ["sun|set", "bath|tub", "rain|bow", "cup|cake", "pop|corn", "back|pack", "sand|box", "cat|fish", "bed|time", "star|fish"], "pages": [{"t": "We had popcorn at bedtime.", "pic": "🍿"}, {"t": "A starfish is in the sandbox.", "pic": "⭐"}], "spell": ["sunset", "cupcake"], "kind": "syll", "stage": 5}, {"id": "closed", "tiles": "rab | bit", "sound": "split between two consonants", "key": "rabbit", "pic": "🐇", "feature": "syll", "words": ["rab|bit", "nap|kin", "pic|nic", "kit|ten", "muf|fin", "bas|ket", "den|tist", "in|sect", "prob|lem", "traf|fic"], "pages": [{"t": "The kitten sat in the basket.", "pic": "🐱"}, {"t": "We had a picnic with muffins.", "pic": "🧺"}], "spell": ["rabbit", "napkin"], "kind": "syll", "stage": 5}, {"id": "opensyl", "tiles": "ro | bot", "sound": "the first vowel says its name", "key": "robot", "pic": "🤖", "feature": "syll", "words": ["ro|bot", "mu|sic", "ze|ro", "hu|man", "o|pen", "pi|lot", "mo|ment", "e|ven", "si|lent", "ba|con"], "pages": [{"t": "The robot can play music.", "pic": "🤖"}, {"t": "The pilot is silent.", "pic": "🧑‍✈️"}], "spell": ["robot", "open"], "kind": "syll", "stage": 5}, {"id": "y_end", "tiles": "-y", "sound": "/ē/ at the end", "key": "happy", "pic": "😀", "feature": "y", "words": ["hap|py", "fun|ny", "sun|ny", "pup|py", "bun|ny", "can|dy", "win|dy", "luck|y", "mud|dy", "sil|ly"], "pages": [{"t": "The funny puppy is happy.", "pic": "🐶"}, {"t": "It is sunny and windy.", "pic": "☀️"}], "spell": ["happy", "funny"], "kind": "syll", "stage": 5}, {"id": "le", "tiles": "-le", "sound": "/ul/", "key": "table", "pic": "🪑", "feature": "le", "words": ["ta|ble:bul", "lit|tle:tul", "puz|zle:zul", "ap|ple:pul", "can|dle:dul", "bub|ble:bul", "tur|tle:tul", "jun|gle:gul", "pur|ple:pul", "sim|ple:pul"], "pages": [{"t": "A little turtle sat on the table.", "pic": "🐢"}, {"t": "The candle is in the jungle.", "pic": "🕯️"}], "spell": ["little", "table"], "kind": "syll", "stage": 5}, {"id": "er_est", "tiles": "-er -est", "sound": "more and most", "key": "faster", "pic": "🏃", "feature": "er", "words": ["fast|er", "tall|est", "big|ger", "small|er", "long|est", "soft|er", "dark|er", "quick|er", "hot|test", "sweet|er"], "pages": [{"t": "The cat is faster than the dog.", "pic": "🐈"}, {"t": "This is the tallest tree.", "pic": "🌲"}], "spell": ["faster", "tallest"], "kind": "syll", "stage": 5}, {"id": "un_re", "tiles": "un- re-", "sound": "un- means not; re- means again", "key": "unzip", "pic": "🤐", "feature": "prefix", "words": ["un|zip", "un|lock", "un|pack", "un|hap|py", "un|safe", "re|fill", "re|play", "re|tell", "re|check", "re|paint"], "pages": [{"t": "Unzip the backpack and unpack it.", "pic": "🎒"}, {"t": "Can you retell the story?", "pic": "📖"}], "spell": ["unlock", "replay"], "kind": "syll", "stage": 5}]);
+function parseChunks(spec) {
+  const [body, say] = spec.split(':');
+  const parts = body.split('|');
+  return { word: parts.join(''), chunks: parts.map((t, i) => ({ t, say: i === parts.length - 1 ? say : undefined })) };
+}
+const CHUNKS = {};
+PATTERNS.filter(p => p.kind === 'syll').forEach(p => p.words.forEach(sp => { const c = parseChunks(sp); CHUNKS[c.word] = sp; }));
+async function playChunk(c) {
+  const say = c.say;
+  if (say === 't' || say === 'd' || say === 'z') return playLetter(say);
+  if (c.t === 's' && !say) return playLetter('s');
+  return speak(say || c.t, 0.8);
+}
 // How each stage 4 word sounds, unit by unit ([letters, sound]), from the CMU Pronouncing Dictionary.
 const WORD_UNITS = {"cake":[["c","K"],["a","EY"],["k","K"],["e",""]],"make":[["m","M"],["a","EY"],["k","K"],["e",""]],"lake":[["l","L"],["a","EY"],["k","K"],["e",""]],"gate":[["g","G"],["a","EY"],["t","T"],["e",""]],"name":[["n","N"],["a","EY"],["m","M"],["e",""]],"game":[["g","G"],["a","EY"],["m","M"],["e",""]],"tape":[["t","T"],["a","EY"],["p","P"],["e",""]],"same":[["s","S"],["a","EY"],["m","M"],["e",""]],"wave":[["w","W"],["a","EY"],["v","V"],["e",""]],"snake":[["s","S"],["n","N"],["a","EY"],["k","K"],["e",""]],"jake":[["j","JH"],["a","EY"],["k","K"],["e",""]],"can":[["c","K"],["a","AE"],["n","N"]],"bake":[["b","B"],["a","EY"],["k","K"],["e",""]],"in":[["i","IH"],["n","N"]],"bike":[["b","B"],["i","AY"],["k","K"],["e",""]],"kite":[["k","K"],["i","AY"],["t","T"],["e",""]],"time":[["t","T"],["i","AY"],["m","M"],["e",""]],"like":[["l","L"],["i","AY"],["k","K"],["e",""]],"five":[["f","F"],["i","AY"],["v","V"],["e",""]],"ride":[["r","R"],["i","AY"],["d","D"],["e",""]],"hide":[["h","HH"],["i","AY"],["d","D"],["e",""]],"pine":[["p","P"],["i","AY"],["n","N"],["e",""]],"smile":[["s","S"],["m","M"],["i","AY"],["l","L"],["e",""]],"line":[["l","L"],["i","AY"],["n","N"],["e",""]],"mike":[["m","M"],["i","AY"],["k","K"],["e",""]],"had":[["h","HH"],["a","AE"],["d","D"]],"kites":[["k","K"],["i","AY"],["t","T"],["e",""],["s","S"]],"bone":[["b","B"],["o","OW"],["n","N"],["e",""]],"home":[["h","HH"],["o","OW"],["m","M"],["e",""]],"rope":[["r","R"],["o","OW"],["p","P"],["e",""]],"hole":[["h","HH"],["o","OW"],["l","L"],["e",""]],"nose":[["n","N"],["o","OW"],["s","Z"],["e",""]],"rose":[["r","R"],["o","OW"],["s","Z"],["e",""]],"stone":[["s","S"],["t","T"],["o","OW"],["n","N"],["e",""]],"joke":[["j","JH"],["o","OW"],["k","K"],["e",""]],"note":[["n","N"],["o","OW"],["t","T"],["e",""]],"smoke":[["s","S"],["m","M"],["o","OW"],["k","K"],["e",""]],"dog":[["d","D"],["o","AO"],["g","G"]],"hid":[["h","HH"],["i","IH"],["d","D"]],"tell":[["t","T"],["e","EH"],["ll","L"]],"cube":[["c","K"],["u","Y UW"],["b","B"],["e",""]],"mule":[["m","M"],["u","Y UW"],["l","L"],["e",""]],"cute":[["c","K"],["u","Y UW"],["t","T"],["e",""]],"tune":[["t","T"],["u","UW"],["n","N"],["e",""]],"june":[["j","JH"],["u","UW"],["n","N"],["e",""]],"flute":[["f","F"],["l","L"],["u","UW"],["t","T"],["e",""]],"rule":[["r","R"],["u","UW"],["l","L"],["e",""]],"tube":[["t","T"],["u","UW"],["b","B"],["e",""]],"dune":[["d","D"],["u","UW"],["n","N"],["e",""]],"use":[["u","Y UW"],["s","S"],["e",""]],"luke":[["l","L"],["u","UW"],["k","K"],["e",""]],"on":[["o","AA"],["n","N"]],"bee":[["b","B"],["ee","IY"]],"tree":[["t","T"],["r","R"],["ee","IY"]],"feet":[["f","F"],["ee","IY"],["t","T"]],"see":[["s","S"],["ee","IY"]],"green":[["g","G"],["r","R"],["ee","IY"],["n","N"]],"sleep":[["s","S"],["l","L"],["ee","IY"],["p","P"]],"sheep":[["sh","SH"],["ee","IY"],["p","P"]],"week":[["w","W"],["ee","IY"],["k","K"]],"need":[["n","N"],["ee","IY"],["d","D"]],"three":[["th","TH"],["r","R"],["ee","IY"]],"leaf":[["l","L"],["ea","IY"],["f","F"]],"eat":[["ea","IY"],["t","T"]],"sea":[["s","S"],["ea","IY"]],"heat":[["h","HH"],["ea","IY"],["t","T"]],"team":[["t","T"],["ea","IY"],["m","M"]],"beach":[["b","B"],["ea","IY"],["ch","CH"]],"seat":[["s","S"],["ea","IY"],["t","T"]],"clean":[["c","K"],["l","L"],["ea","IY"],["n","N"]],"meat":[["m","M"],["ea","IY"],["t","T"]],"dream":[["d","D"],["r","R"],["ea","IY"],["m","M"]],"dean":[["d","D"],["ea","IY"],["n","N"]],"and":[["a","AE"],["n","N"],["d","D"]],"jean":[["j","JH"],["ea","IY"],["n","N"]],"at":[["a","AE"],["t","T"]],"he":[["h","HH"],["e","IY"]],"she":[["sh","SH"],["e","IY"]],"we":[["w","W"],["e","IY"]],"me":[["m","M"],["e","IY"]],"be":[["b","B"],["e","IY"]],"go":[["g","G"],["o","OW"]],"no":[["n","N"],["o","OW"]],"so":[["s","S"],["o","OW"]],"hi":[["h","HH"],["i","AY"]],"my":[["m","M"],["y","AY"]],"by":[["b","B"],["y","AY"]],"fly":[["f","F"],["l","L"],["y","AY"]],"try":[["t","T"],["r","R"],["y","AY"]],"cry":[["c","K"],["r","R"],["y","AY"]],"sky":[["s","S"],["k","K"],["y","AY"]],"why":[["wh","W"],["y","AY"]],"dry":[["d","D"],["r","R"],["y","AY"]],"shy":[["sh","SH"],["y","AY"]],"spy":[["s","S"],["p","P"],["y","AY"]],"up":[["u","AH"],["p","P"]],"rain":[["r","R"],["ai","EY"],["n","N"]],"mail":[["m","M"],["ai","EY"],["l","L"]],"tail":[["t","T"],["ai","EY"],["l","L"]],"wait":[["w","W"],["ai","EY"],["t","T"]],"paint":[["p","P"],["ai","EY"],["n","N"],["t","T"]],"train":[["t","T"],["r","R"],["ai","EY"],["n","N"]],"snail":[["s","S"],["n","N"],["ai","EY"],["l","L"]],"sail":[["s","S"],["ai","EY"],["l","L"]],"nail":[["n","N"],["ai","EY"],["l","L"]],"chain":[["ch","CH"],["ai","EY"],["n","N"]],"day":[["d","D"],["ay","EY"]],"play":[["p","P"],["l","L"],["ay","EY"]],"hay":[["h","HH"],["ay","EY"]],"say":[["s","S"],["ay","EY"]],"way":[["w","W"],["ay","EY"]],"stay":[["s","S"],["t","T"],["ay","EY"]],"gray":[["g","G"],["r","R"],["ay","EY"]],"tray":[["t","T"],["r","R"],["ay","EY"]],"may":[["m","M"],["ay","EY"]],"clay":[["c","K"],["l","L"],["ay","EY"]],"all":[["all","AO L"]],"boat":[["b","B"],["oa","OW"],["t","T"]],"goat":[["g","G"],["oa","OW"],["t","T"]],"coat":[["c","K"],["oa","OW"],["t","T"]],"road":[["r","R"],["oa","OW"],["d","D"]],"soap":[["s","S"],["oa","OW"],["p","P"]],"toast":[["t","T"],["oa","OW"],["s","S"],["t","T"]],"coach":[["c","K"],["oa","OW"],["ch","CH"]],"float":[["f","F"],["l","L"],["oa","OW"],["t","T"]],"loaf":[["l","L"],["oa","OW"],["f","F"]],"foam":[["f","F"],["oa","OW"],["m","M"]],"snow":[["s","S"],["n","N"],["ow","OW"]],"grow":[["g","G"],["r","R"],["ow","OW"]],"slow":[["s","S"],["l","L"],["ow","OW"]],"show":[["sh","SH"],["ow","OW"]],"blow":[["b","B"],["l","L"],["ow","OW"]],"low":[["l","L"],["ow","OW"]],"bowl":[["b","B"],["ow","OW"],["l","L"]],"row":[["r","R"],["ow","OW"]],"crow":[["c","K"],["r","R"],["ow","OW"]],"throw":[["th","TH"],["r","R"],["ow","OW"]],"melt":[["m","M"],["e","EH"],["l","L"],["t","T"]],"sat":[["s","S"],["a","AE"],["t","T"]],"night":[["n","N"],["igh","AY"],["t","T"]],"light":[["l","L"],["igh","AY"],["t","T"]],"high":[["h","HH"],["igh","AY"]],"right":[["r","R"],["igh","AY"],["t","T"]],"bright":[["b","B"],["r","R"],["igh","AY"],["t","T"]],"might":[["m","M"],["igh","AY"],["t","T"]],"sigh":[["s","S"],["igh","AY"]],"tight":[["t","T"],["igh","AY"],["t","T"]],"flight":[["f","F"],["l","L"],["igh","AY"],["t","T"]],"car":[["c","K"],["ar","AA R"]],"star":[["s","S"],["t","T"],["ar","AA R"]],"farm":[["f","F"],["ar","AA R"],["m","M"]],"park":[["p","P"],["ar","AA R"],["k","K"]],"barn":[["b","B"],["ar","AA R"],["n","N"]],"dark":[["d","D"],["ar","AA R"],["k","K"]],"yard":[["y","Y"],["ar","AA R"],["d","D"]],"shark":[["sh","SH"],["ar","AA R"],["k","K"]],"cart":[["c","K"],["ar","AA R"],["t","T"]],"jar":[["j","JH"],["ar","AA R"]],"fork":[["f","F"],["or","AO R"],["k","K"]],"corn":[["c","K"],["or","AO R"],["n","N"]],"horn":[["h","HH"],["or","AO R"],["n","N"]],"storm":[["s","S"],["t","T"],["or","AO R"],["m","M"]],"sport":[["s","S"],["p","P"],["or","AO R"],["t","T"]],"short":[["sh","SH"],["or","AO R"],["t","T"]],"born":[["b","B"],["or","AO R"],["n","N"]],"more":[["m","M"],["ore","AO R"]],"store":[["s","S"],["t","T"],["ore","AO R"]],"for":[["f","F"],["or","AO R"]],"got":[["g","G"],["o","AA"],["t","T"]],"her":[["h","HH"],["er","ER"]],"fern":[["f","F"],["er","ER"],["n","N"]],"bird":[["b","B"],["ir","ER"],["d","D"]],"girl":[["g","G"],["ir","ER"],["l","L"]],"first":[["f","F"],["ir","ER"],["s","S"],["t","T"]],"shirt":[["sh","SH"],["ir","ER"],["t","T"]],"turn":[["t","T"],["ur","ER"],["n","N"]],"burn":[["b","B"],["ur","ER"],["n","N"]],"hurt":[["h","HH"],["ur","ER"],["t","T"]],"surf":[["s","S"],["ur","ER"],["f","F"]],"it":[["i","IH"],["t","T"]],"moon":[["m","M"],["oo","UW"],["n","N"]],"food":[["f","F"],["oo","UW"],["d","D"]],"zoo":[["z","Z"],["oo","UW"]],"spoon":[["s","S"],["p","P"],["oo","UW"],["n","N"]],"room":[["r","R"],["oo","UW"],["m","M"]],"boot":[["b","B"],["oo","UW"],["t","T"]],"cool":[["c","K"],["oo","UW"],["l","L"]],"pool":[["p","P"],["oo","UW"],["l","L"]],"roof":[["r","R"],["oo","UW"],["f","F"]],"broom":[["b","B"],["r","R"],["oo","UW"],["m","M"]],"book":[["b","B"],["oo","UH"],["k","K"]],"look":[["l","L"],["oo","UH"],["k","K"]],"cook":[["c","K"],["oo","UH"],["k","K"]],"good":[["g","G"],["oo","UH"],["d","D"]],"foot":[["f","F"],["oo","UH"],["t","T"]],"wood":[["w","W"],["oo","UH"],["d","D"]],"hook":[["h","HH"],["oo","UH"],["k","K"]],"took":[["t","T"],["oo","UH"],["k","K"]],"stood":[["s","S"],["t","T"],["oo","UH"],["d","D"]],"wool":[["w","W"],["oo","UH"],["l","L"]],"dad":[["d","D"],["a","AE"],["d","D"]],"out":[["ou","AW"],["t","T"]],"cow":[["c","K"],["ow","AW"]],"loud":[["l","L"],["ou","AW"],["d","D"]],"cloud":[["c","K"],["l","L"],["ou","AW"],["d","D"]],"round":[["r","R"],["ou","AW"],["n","N"],["d","D"]],"town":[["t","T"],["ow","AW"],["n","N"]],"brown":[["b","B"],["r","R"],["ow","AW"],["n","N"]],"down":[["d","D"],["ow","AW"],["n","N"]],"owl":[["ow","AW"],["l","L"]],"how":[["h","HH"],["ow","AW"]],"coin":[["c","K"],["oi","OY"],["n","N"]],"oil":[["oi","OY"],["l","L"]],"boil":[["b","B"],["oi","OY"],["l","L"]],"soil":[["s","S"],["oi","OY"],["l","L"]],"join":[["j","JH"],["oi","OY"],["n","N"]],"point":[["p","P"],["oi","OY"],["n","N"],["t","T"]],"boy":[["b","B"],["oy","OY"]],"toy":[["t","T"],["oy","OY"]],"joy":[["j","JH"],["oy","OY"]],"soy":[["s","S"],["oy","OY"]],"saw":[["s","S"],["aw","AO"]],"paw":[["p","P"],["aw","AO"]],"draw":[["d","D"],["r","R"],["aw","AO"]],"straw":[["s","S"],["t","T"],["r","R"],["aw","AO"]],"yawn":[["y","Y"],["aw","AO"],["n","N"]],"lawn":[["l","L"],["aw","AO"],["n","N"]],"claw":[["c","K"],["l","L"],["aw","AO"]],"haul":[["h","HH"],["au","AO"],["l","L"]],"fault":[["f","F"],["au","AO"],["l","L"],["t","T"]],"dig":[["d","D"],["i","IH"],["g","G"]],"paul":[["p","P"],["au","AO"],["l","L"]],"hawk":[["h","HH"],["aw","AO"],["k","K"]],"has":[["h","HH"],["a","AE"],["s","Z"]],"his":[["h","HH"],["i","IH"],["s","Z"]],"as":[["a","AE"],["s","Z"]]};
 // The pattern whose recording is used for each vowel sound, and what the device voice says without one.
@@ -535,6 +553,8 @@ const HEART = {
   the: { part: [0, 1, 2], note: 'We just know this word: <b>the</b>.' },
   is:  { part: [1], note: 'Here <b>s</b> says /z/.' },
   i:   { part: [0], note: '<b>I</b> is a word all by itself. It says its name.' },
+  you: { part: [1, 2], note: 'Here <b>ou</b> says /oo/.' },
+  are: { part: [0, 1, 2], note: 'We just know this word: <b>are</b>.' },
 };
 
 // Little books: every word is decodable from known sounds, or a heart word. The picture shows after reading.
@@ -705,6 +725,7 @@ function unitsOf(word) {
   return WORD_UNITS[w] || tokenize(w).map(t => [t, null]);
 }
 async function playUnits(word, gap = 200) {
+  if (CHUNKS[word.toLowerCase()]) { for (const c of parseChunks(CHUNKS[word.toLowerCase()]).chunks) { await playChunk(c); await sleep(gap); } return; }
   for (const u of unitsOf(word)) { if (u[1] === null) await playLetter(u[0]); else await playUnit(u); await sleep(gap); }
 }
 function unitTilesHTML(word) {
@@ -879,7 +900,7 @@ function shelfHTML() {
   <div class="legend">${BOX_NAMES.slice(1).map((n, i) => `<span><i style="background:var(--box${i + 1})"></i>${n}</span>`).join('')}</div>`;
 }
 
-const SHELF_LABEL = { lblend: 'fl', rblend: 'fr', sblend: 'st', endblend: 'nd', open: 'go', y_i: 'my', ow_o: 'ow', ow_ou: 'ou', oo_u: 'oo', oo_b: 'oo', er: 'er', oi: 'oi', aw: 'aw' };
+const SHELF_LABEL = { s_es: '-s', ing: '-ing', ed: '-ed', compound: 'a+b', closed: 'rab|', opensyl: 'ro|', y_end: '-y', le: '-le', er_est: '-er', un_re: 'un-', lblend: 'fl', rblend: 'fr', sblend: 'st', endblend: 'nd', open: 'go', y_i: 'my', ow_o: 'ow', ow_ou: 'ou', oo_u: 'oo', oo_b: 'oo', er: 'er', oi: 'oi', aw: 'aw' };
 function patternShelfCardHTML() {
   const open = patternsOpen();
   if (!open && !learnedPatterns().length) {
@@ -890,8 +911,9 @@ function patternShelfCardHTML() {
     const it = patternItem(p.id);
     return `<div class="lt ${it ? 'b' + it.box : ''}" title="${esc(p.key)}: ${it ? BOX_NAMES[it.box] : 'coming up'}" style="font-size:1.2rem;white-space:nowrap">${esc(SHELF_LABEL[p.id] || p.id)}<small>${it ? BOX_NAMES[it.box] : 'later'}</small></div>`;
   }).join('');
-  return `<div class="card"><strong>Stage 3 patterns</strong><div class="letter-shelf">${shelf(PATTERNS.filter(p => p.kind !== 'vowel'))}</div>
-    <strong style="display:block;margin-top:1rem">Stage 4 vowel patterns</strong><div class="letter-shelf">${shelf(PATTERNS.filter(p => p.kind === 'vowel'))}</div></div>`;
+  return `<div class="card"><strong>Stage 3 patterns</strong><div class="letter-shelf">${shelf(PATTERNS.filter(p => p.kind === 'digraph' || p.kind === 'blend'))}</div>
+    <strong style="display:block;margin-top:1rem">Stage 4 vowel patterns</strong><div class="letter-shelf">${shelf(PATTERNS.filter(p => p.kind === 'vowel'))}</div>
+    <strong style="display:block;margin-top:1rem">Stage 5 word parts</strong><div class="letter-shelf">${shelf(PATTERNS.filter(p => p.kind === 'syll'))}</div></div>`;
 }
 function bookshelfHTML() {
   const open = new Set(availableBooks().map(b => b.id));
@@ -914,7 +936,7 @@ function renderHome() {
         ? `${learnedPatterns().length} of ${PATTERNS.length} patterns met so far.`
         : learned ? `${learned} of ${ORDER.length} letter sounds met so far.` : 'We start with m, s, a and t.'}</p>
       ${allDone && !patternsOpen() ? '<p>Every letter sound is strong. Time for the Tier 2 mini-books!</p>' : ''}
-      ${patternsOpen() && learnedPatterns().length === PATTERNS.length && PATTERNS.every(p => patternItem(p.id).box >= 4) ? '<p>Every pattern is strong. Time for stage 5: longer words, Word Castle, and the Story Cave adventures!</p>' : ''}
+      ${patternsOpen() && learnedPatterns().length === PATTERNS.length && PATTERNS.every(p => patternItem(p.id).box >= 4) ? '<p>Every pattern and word part is strong. Your reader is ready for chapter books, Word Castle\'s longer words, and the Level 2–3 Story Cave adventures!</p>' : ''}
     </div>
     <div class="card">
       <strong>Letter sounds</strong>
@@ -983,13 +1005,15 @@ function renderPTeach(step) {
   const dig = p.kind === 'digraph';
   const vow = p.kind === 'vowel';
   const vce = vow && p.id.includes('_') && p.id.length === 3;
-  const hearIt = () => dig ? playLetter(p.id) : vow && p.phone ? playUnit([p.id, p.phone]) : playWord(p.key);
+  const hearIt = () => p.kind === 'syll' ? playUnits(p.key, 300) : dig ? playLetter(p.id) : vow && p.phone ? playUnit([p.id, p.phone]) : playWord(p.key);
   h(`<div class="card center">
       ${dotsHTML()}
       <p class="muted">${isNew ? 'A new pattern!' : 'Remember this one?'}</p>
-      <div class="ptiles">${tilesHTML(p, dig || (vow && p.tiles.length <= 3) ? 'clamp(5rem,22vw,9rem)' : 'clamp(2.4rem,9vw,4rem)')}</div>
+      <div class="ptiles">${p.kind === 'syll' ? `<span class="ptile" style="font-size:clamp(2.6rem,10vw,4.5rem)">${esc(p.tiles)}</span>` : tilesHTML(p, dig || (vow && p.tiles.length <= 3) ? 'clamp(5rem,22vw,9rem)' : 'clamp(2.4rem,9vw,4rem)')}</div>
       <div class="keyword"><span class="pic">${p.pic}</span>${esc(p.key)}</div>
-      <p class="prompt">${vce
+      <p class="prompt">${p.kind === 'syll'
+        ? `<b>${esc(p.tiles)}</b>: ${esc(p.sound)}. Like <i>${esc(p.key)}</i>.`
+        : vce
         ? `The <b>e</b> at the end is silent. It makes the <b>${esc(p.id[0])}</b> say its name: ${esc(p.sound)}, like <i>${esc(p.key)}</i>.`
         : p.id === 'open'
         ? `When a vowel is at the end, it says its name: <b>he</b>, <b>go</b>, <b>me</b>, <b>no</b>.`
@@ -1053,13 +1077,14 @@ function renderPWord(step) {
   h(`<div class="card center">
       ${dotsHTML()}
       <p class="prompt">Read this word.</p>
-      <div class="tiles">${unitTilesHTML(step.word)}</div>
+      <div class="tiles">${step.word.includes('|') ? chunkTilesHTML(step.word, false) : unitTilesHTML(step.word)}</div>
       <p class="muted">Grown-up: listen, then tap.</p>
       <div class="row"><button id="hear">🔊 Check</button><button id="notyet">Not yet</button><button class="primary" id="got">✓ Read it</button></div>
     </div>`);
-  document.getElementById('hear').onclick = () => playWord(step.word);
-  document.getElementById('got').onclick = () => { precord(step.id, true); state.words[step.word] = (state.words[step.word] || 0) + 1; saveState(); chime(true); advance(); };
-  document.getElementById('notyet').onclick = async () => { precord(step.id, false); await playWord(step.word); advance(); };
+  const plainWord = step.word.includes('|') ? parseChunks(step.word).word : step.word;
+  document.getElementById('hear').onclick = () => playWord(plainWord);
+  document.getElementById('got').onclick = () => { precord(step.id, true); state.words[plainWord] = (state.words[step.word] || 0) + 1; saveState(); chime(true); advance(); };
+  document.getElementById('notyet').onclick = async () => { precord(step.id, false); await playWord(plainWord); advance(); };
 }
 function renderSpell(step) {
   const w = step.word;
@@ -1151,6 +1176,7 @@ function renderSay(step) {
 }
 
 function renderBlend(step) {
+  if (step.word.includes('|')) return renderChunkBlend(step);
   const w = step.word, units = unitsOf(w), toks = units.map(u => u[0]);
   h(`<div class="card center">
       ${dotsHTML()}
@@ -1180,6 +1206,36 @@ function renderBlend(step) {
   };
   document.getElementById('word').onclick = async () => { tiles.forEach(t => t.classList.add('lit')); document.getElementById('fb').innerHTML = `<b>${esc(w)}</b>`; await playWord(w); };
   document.getElementById('next').onclick = () => { state.words[w] = (state.words[w] || 0) + 1; saveState(); chime(true); advance(); };
+}
+
+function chunkTilesHTML(spec, asButtons) {
+  const { chunks } = parseChunks(spec);
+  return chunks.map((c, i) => asButtons
+    ? `<button class="tile chunk" data-i="${i}">${esc(c.t)}</button>`
+    : `<span class="tile chunk">${esc(c.t)}</span>`).join('<span class="chunk-gap" aria-hidden="true">·</span>');
+}
+function renderChunkBlend(step) {
+  const { word, chunks } = parseChunks(step.word);
+  h(`<div class="card center">
+      ${dotsHTML()}
+      <p class="prompt">Read each part, then put them together.</p>
+      <div class="tiles">${chunkTilesHTML(step.word, true)}</div>
+      <div class="row"><button id="slide">👉 Read the parts</button></div>
+      <div class="feedback" id="fb"></div>
+      <div class="row"><button id="word">🔊 Hear the word</button><button class="primary" id="next">${state.settings.solo ? 'Next' : '✓ Read it'}</button></div>
+    </div>`);
+  const tiles = [...app.querySelectorAll('.tile')];
+  const lightOnly = i => tiles.forEach((t, j) => t.classList.toggle('lit', j === i));
+  tiles.forEach((t, i) => t.onclick = async () => { lightOnly(i); await playChunk(chunks[i]); });
+  document.getElementById('slide').onclick = async () => {
+    const mine = session.i;
+    for (let i = 0; i < chunks.length; i++) { if (session.i !== mine) return; lightOnly(i); await playChunk(chunks[i]); await sleep(300); }
+    if (session.i !== mine) return;
+    tiles.forEach(t => t.classList.add('lit'));
+    const fb = document.getElementById('fb'); if (fb) fb.textContent = 'Now say the whole word!';
+  };
+  document.getElementById('word').onclick = async () => { tiles.forEach(t => t.classList.add('lit')); document.getElementById('fb').innerHTML = `<b>${esc(word)}</b>`; await playWord(word); };
+  document.getElementById('next').onclick = () => { state.words[word] = (state.words[word] || 0) + 1; saveState(); chime(true); advance(); };
 }
 
 function heartWordHTML(w) {
@@ -1521,6 +1577,7 @@ function tabAbout(el) {
       <li><b>Blend</b>: your child taps or slides through a word's sounds, then says it fast.</li>
       <li><b>Patterns</b> (after the letters): <i>sh, ch, th, ck, wh, ng, nk</i>, then blends like <i>fl</i>, <i>fr</i>, <i>st</i> and <i>-nd</i>. One new pattern a day: hear it, find it, blend words, read two little pages, and write two words on paper.</li>
       <li><b>Stage 4 vowel patterns</b> (after the stage 3 patterns): silent <i>e</i> (cake, bike, bone, cube), <i>ee, ea</i>, vowels that say their name (he, go), <i>y</i> as in <i>my</i>, <i>ai, ay, oa, ow, igh</i>, bossy <i>r</i> (<i>ar, or, er/ir/ur</i>), <i>oo</i> (moon and book), <i>ou/ow, oi/oy, aw/au</i>. Same five-minute lesson; tiles sound out each part, and a silent <i>e</i> shows faded.</li>
+      <li><b>Stage 5 word parts</b> (after stage 4): <i>-s/-es, -ing, -ed</i> (and its three sounds), compound words, splitting syllables (<i>rab|bit, ro|bot</i>), <i>-y, -le, -er/-est</i>, and <i>un-/re-</i>. Words appear in parts to read one at a time, then together.</li>
       <li><b>Heart words</b>: a few common words (<i>a</i>, <i>the</i>, <i>is</i>) that break the rules, learned by heart.</li>
       <li><b>Starting point</b>: a three-minute check so a child who already knows some sounds doesn't start from scratch.</li>
       <li><b>Little books</b>: short stories using only sounds your child knows. The picture appears after they read, so they decode the words instead of guessing from the picture.</li>

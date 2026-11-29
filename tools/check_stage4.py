@@ -2,7 +2,8 @@
 import json, re, sys
 sys.path.insert(0, sys.argv[1] if len(sys.argv) > 1 else '../wordcastle/apps/spelling/scripts/fry-stage'); sys.argv=['x']
 import classify as C
-S4=json.load(open(__file__.rsplit('/',1)[0] + '/stage4.json'))
+import os
+S4=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'stage4.json')))
 HEART={'a','the','is','to','was','of','you','i','said','has','his','as'}
 LONG={'EY','IY','AY','OW','UW'}
 def unit_kind(units, i):
@@ -34,13 +35,16 @@ def check(word, learned):
         if k in ('ok','silent'): continue
         if k not in learned: bad.append(k)
     return (not bad), ','.join(bad), u
-learned=set(); problems=0; units={}
-for p in S4:
-    learned.add(p['id'])
-    items=[(w,'w') for w in p['words']+p['spell']]+[(x,'p') for pg in p['pages'] for x in re.findall(r"[A-Za-z']+",pg['t'])]
-    for w,src in items:
-        ok,why,u=check(w,learned)
-        if not ok: problems+=1; print(p['id'],src,w,why)
-        elif u: units[w.lower()]=[[x['g'],x['p']] for x in u]
-print('problems',problems)
-json.dump(units,open(__file__.rsplit('/',1)[0] + '/units4.json','w'))
+def main():
+    learned=set(); problems=0; units={}
+    for p in S4:
+        learned.add(p['id'])
+        items=[(w,'w') for w in p['words']+p['spell']]+[(x,'p') for pg in p['pages'] for x in re.findall(r"[A-Za-z']+",pg['t'])]
+        for w,src in items:
+            ok,why,u=check(w,learned)
+            if not ok: problems+=1; print(p['id'],src,w,why)
+            elif u: units[w.lower()]=[[x['g'],x['p']] for x in u]
+    print('problems',problems)
+    json.dump(units,open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'units4.json'),'w'))
+if __name__=='__main__':
+    main()
