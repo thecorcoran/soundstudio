@@ -5,6 +5,9 @@ Stage 1 of the **Learning Folk** reading path: letter sounds and blending for ea
 - Teaches the 26 letter sounds in the Mini-Book Maker Tier 1 order (m s a t · b c i f · n o h d · g l e p · r u j k · w y v z x qu).
 - Four card types: **new sound**, **find it** (child alone), **say it** (with a grown-up), **blend** (short decodable words).
 - Spaced review after Word Castle's engine: boxes 0–5, intervals 1 / 3 / 7 / 21 days; a miss comes back sooner.
+- **Heart words** (a, the, is) taught on their own cards, with the irregular part in gold.
+- **Little books**: five short decodable stories, one opening with each letter group from group 2 on. The picture appears only after the child reads the page; tapping a word plays its sounds.
+- **Mixed-up sounds** view for parents: which letter a child tapped when they heard another.
 - When a group reaches "growing" (remembered on a later day), it points to that group's printable mini-book.
 - Grown-ups area (simple math gate): record each sound, see progress, settings, save/load a progress file to move between devices.
 - No dependencies, no build step, no accounts, no tracking. Progress in `localStorage`, recordings in IndexedDB.

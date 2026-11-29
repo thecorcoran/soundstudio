@@ -81,6 +81,10 @@ label { display: block; margin: .9rem 0 .3rem; font-weight: 700; font-size: .95r
 .field-help { font-size: .85rem; color: var(--muted); margin-top: .2rem; }
 .hidden { display: none !important; }
 a { color: var(--calm); }
+.book-pic { height: 150px; display: flex; align-items: center; justify-content: center; border: 2px dashed var(--border); border-radius: 18px; margin: .6rem auto 1rem; max-width: 360px; }
+.book-text { font-size: clamp(2rem, 7vw, 3rem); line-height: 1.6; margin: .5rem 0; }
+.bw { font-size: inherit; font-weight: 700; border: none; background: transparent; padding: 0 .1em; min-height: auto; border-radius: 10px; }
+.bw.lit { background: var(--box2); }
 @media (max-width: 520px) { .choice { width: 96px; height: 96px; font-size: 3rem; } .tile { min-width: 76px; height: 100px; font-size: 3.2rem; } }
 @media (prefers-reduced-motion: reduce) { .tile { transition: none; } .tile.lit { transform: none; } }
 </style>
@@ -136,6 +140,33 @@ const WORDS = [...new Set((
   'wig wet web yes yak van vet zip zap box fox six mix wax quit'
 ).split(/\s+/).filter(Boolean))];
 
+// Heart words: irregular words learned "by heart." part = the letters that don't follow the rules yet.
+const HEART = {
+  a:   { part: [0], note: 'Here <b>a</b> says /uh/.' },
+  the: { part: [0, 1, 2], note: 'We just know this word: <b>the</b>.' },
+  is:  { part: [1], note: 'Here <b>s</b> says /z/.' },
+};
+
+// Little books: every word is decodable from known sounds, or a heart word. The picture shows after reading.
+const BOOKS = [
+  { id: 'cat', title: 'The Cat', pages: [
+    { t: 'Sam sat.', pic: '🧒' }, { t: 'A cat sat.', pic: '🐱' },
+    { t: 'The cat bit Sam!', pic: '😾' }, { t: 'Sit, cat, sit!', pic: '🐈' } ] },
+  { id: 'hat', title: 'Dad\u2019s Hat', pages: [
+    { t: 'Dad had a hat.', pic: '🎩' }, { t: 'Bob hid the hat.', pic: '🙈' },
+    { t: 'Dad is mad.', pic: '😠' }, { t: 'Bob! Not the hat!', pic: '🎩' } ] },
+  { id: 'pig', title: 'The Big Pig', pages: [
+    { t: 'A big pig sat on a log.', pic: '🐷' }, { t: 'The pig got hot.', pic: '☀️' },
+    { t: 'Get in the pen, pig!', pic: '🏡' }, { t: 'The pig had a nap.', pic: '😴' } ] },
+  { id: 'bug', title: 'Run, Bug!', pages: [
+    { t: 'A red bug sat on a rug.', pic: '🐞' }, { t: 'Kit got the bug in a jug.', pic: '🫙' },
+    { t: 'The bug is not in the jug.', pic: '🤔' }, { t: 'Run, bug, run!', pic: '🏃' } ] },
+  { id: 'fox', title: 'Fox in a Box', pages: [
+    { t: 'A fox got in a box.', pic: '🦊' }, { t: 'The fox hid in the box.', pic: '📦' },
+    { t: 'Zip! The fox got in a van.', pic: '🚐' }, { t: 'Quit it, fox!', pic: '😄' } ] },
+];
+function wordsOf(text) { return text.split(/\s+/).map(w => ({ show: w, bare: w.toLowerCase().replace(/[^a-z]/g, '') })).filter(w => w.bare); }
+
 function tokenize(word) {
   const out = [];
   for (let i = 0; i < word.length; i++) {
@@ -176,6 +207,7 @@ function grade(item, correct, now) {
 const STORE_KEY = 'learningfolk.soundstudio.v1';
 function defaultState() {
   return { v: 1, kid: '', unlockedGroup: 1, items: {}, introducedOn: {}, words: {}, sessions: [],
+    confusions: {}, heartSeen: {}, booksRead: {}, lastBookDay: '',
     settings: { newPerDay: 2, sessionLength: 10, solo: false } };
 }
 let memoryStore = null;
@@ -291,6 +323,13 @@ function availableWords() {
   const known = new Set(learnedLetters().filter(l => state.items[l].box >= 2));
   return WORDS.filter(w => tokenize(w).every(t => known.has(t)));
 }
+function knownLetterSet() { return new Set(learnedLetters().filter(l => state.items[l].box >= 2)); }
+function wordReadable(bare, known) { return HEART[bare] ? true : tokenize(bare).every(t => known.has(t)); }
+function availableBooks() {
+  const known = knownLetterSet();
+  return BOOKS.filter(b => b.pages.every(pg => wordsOf(pg.t).every(w => wordReadable(w.bare, known))));
+}
+function heartWordsIn(book) { return [...new Set(book.pages.flatMap(pg => wordsOf(pg.t).map(w => w.bare)).filter(w => HEART[w]))]; }
 function introducedToday(now) { const k = dayKey(now); return Object.values(state.introducedOn).filter(d => d === k).length; }
 
 function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
@@ -313,6 +352,14 @@ function buildSession(now = Date.now()) {
   // 3. Blending: up to two words once words are decodable
   const words = shuffle(availableWords().slice()).sort((a, b) => (state.words[a] || 0) - (state.words[b] || 0)).slice(0, 2);
   words.forEach(w => q.push({ type: 'blend', word: w }));
+  // 4. One little book a day, once any is readable; new heart words are taught first
+  if (state.lastBookDay !== dayKey(now)) {
+    const book = availableBooks().sort((a, b) => (state.booksRead[a.id] || 0) - (state.booksRead[b.id] || 0))[0];
+    if (book) {
+      heartWordsIn(book).filter(w => !state.heartSeen[w]).forEach(w => q.push({ type: 'heart', word: w }));
+      q.push({ type: 'book', id: book.id });
+    }
+  }
   return q;
 }
 function pickCheck(poolSize) {
@@ -356,6 +403,13 @@ function shelfHTML() {
   <div class="legend">${BOX_NAMES.slice(1).map((n, i) => `<span><i style="background:var(--box${i + 1})"></i>${n}</span>`).join('')}</div>`;
 }
 
+function bookshelfHTML() {
+  const open = new Set(availableBooks().map(b => b.id));
+  if (!open.size) return `<div class="card"><strong>Little books</strong><p class="muted" style="margin:.4rem 0 0">The first little book opens once a few more sounds are growing.</p></div>`;
+  return `<div class="card"><strong>Little books</strong><div class="row" style="justify-content:flex-start;margin-top:.6rem">${BOOKS.map(b => open.has(b.id)
+    ? `<button data-book="${esc(b.id)}">📖 ${esc(b.title)}${state.booksRead[b.id] ? ` <span class="muted">· read ${state.booksRead[b.id]}×</span>` : ''}</button>`
+    : `<button disabled>🔒 ${esc(b.title)}</button>`).join('')}</div></div>`;
+}
 function renderHome() {
   view = 'home';
   const name = state.kid ? esc(state.kid) : 'friend';
@@ -373,10 +427,12 @@ function renderHome() {
       <strong>Letter sounds</strong>
       ${shelfHTML()}
     </div>
+    ${bookshelfHTML()}
     ${missingVoice ? `<div class="note">Grown-ups: ${missingVoice} sound${missingVoice > 1 ? 's' : ''} still use the device voice, which can only say the picture word (like "moon"), not the sound itself. Record your own voice under <b>Grown-ups</b> for the best practice.</div>` : ''}
     <div class="row"><button id="grownups">Grown-ups</button></div>
   `);
   document.getElementById('go').onclick = startSession;
+  app.querySelectorAll('[data-book]').forEach(b => b.onclick = () => openBook(b.dataset.book));
   document.getElementById('grownups').onclick = () => gate(renderParent);
 }
 
@@ -394,7 +450,7 @@ function nextStep() {
   if (session.i >= session.queue.length) return renderDone();
   const step = session.queue[session.i];
   view = 'session';
-  ({ teach: renderTeach, teachAgain: renderTeach, find: renderFind, say: renderSay, blend: renderBlend })[step.type](step);
+  ({ teach: renderTeach, teachAgain: renderTeach, find: renderFind, say: renderSay, blend: renderBlend, heart: renderHeart, book: renderBook })[step.type](step);
 }
 function advance() { session.i++; nextStep(); }
 function record(letter, correct) {
@@ -447,6 +503,7 @@ function renderFind(step) {
     const c = btn.dataset.c, ok = c === l;
     app.querySelectorAll('.choice').forEach(b => { if (b.dataset.c === l) b.classList.add('right'); else b.classList.add('wrong'); b.disabled = b.dataset.c !== l; });
     document.getElementById('fb').innerHTML = ok ? `Yes! <b>${esc(l)}</b> says ${esc(L.sound)}.` : `That one is <b>${esc(c)}</b>. This is <b>${esc(l)}</b>, ${esc(L.sound)}.`;
+    if (!ok) { const k = l + '>' + c; state.confusions[k] = (state.confusions[k] || 0) + 1; }
     record(l, ok);
     chime(ok);
     await sleep(450); playLetter(l);
@@ -504,7 +561,78 @@ function renderBlend(step) {
   document.getElementById('next').onclick = () => { state.words[w] = (state.words[w] || 0) + 1; saveState(); chime(true); advance(); };
 }
 
+function heartWordHTML(w) {
+  const part = new Set((HEART[w] || { part: [] }).part);
+  return [...w].map((ch, i) => part.has(i) ? `<span style="color:var(--gold)">${esc(ch)}</span>` : esc(ch)).join('');
+}
+function heartShowHTML(w) {
+  const part = new Set(HEART[w.bare].part); let li = 0;
+  return [...w.show].map(ch => /[a-z]/i.test(ch) ? (part.has(li++) ? `<span style="color:var(--gold)">${esc(ch)}</span>` : esc(ch)) : esc(ch)).join('');
+}
+function renderHeart(step) {
+  const w = step.word, info = HEART[w];
+  h(`<div class="card center">
+      ${dotsHTML()}
+      <p class="muted">A heart word</p>
+      <div style="font-size:2.4rem" aria-hidden="true">❤️</div>
+      <div class="big-letter" style="font-size:clamp(5rem,22vw,9rem)">${heartWordHTML(w)}</div>
+      <p class="prompt">${info.note} The gold part we learn by heart.</p>
+      <div class="row"><button id="hear">🔊 Hear it</button><button class="primary" id="next">I know it</button></div>
+    </div>`);
+  document.getElementById('hear').onclick = () => playWord(w);
+  document.getElementById('next').onclick = () => { state.heartSeen[w] = dayKey(Date.now()); saveState(); advance(); };
+  setTimeout(() => playWord(w), 350);
+}
+
+function renderBook(step) {
+  const book = BOOKS.find(b => b.id === step.id);
+  let page = 0;
+  const draw = () => {
+    const pg = book.pages[page], last = page === book.pages.length - 1;
+    h(`<div class="card center">
+        ${session.standalone ? '' : dotsHTML()}
+        <p class="muted">${esc(book.title)} · page ${page + 1} of ${book.pages.length}</p>
+        <div class="book-pic" id="pic" aria-live="polite"><span class="muted" style="font-size:1rem">Read it, then see the picture</span></div>
+        <p class="book-text">${wordsOf(pg.t).map((w, i) => `<button class="bw ${HEART[w.bare] ? 'heart' : ''}" data-i="${i}">${HEART[w.bare] ? heartShowHTML(w) : esc(w.show)}</button>`).join(' ')}</p>
+        <p class="field-help">Stuck on a word? Tap it to hear its sounds.</p>
+        <div class="row">
+          <button class="primary" id="read">✓ I read it</button>
+          <button class="primary hidden" id="turn">${last ? 'The End' : 'Next page →'}</button>
+        </div>
+      </div>`);
+    const words = wordsOf(pg.t);
+    app.querySelectorAll('.bw').forEach(b => b.onclick = async () => {
+      const w = words[+b.dataset.i].bare;
+      b.classList.add('lit');
+      if (HEART[w]) await playWord(w);
+      else for (const t of tokenize(w)) { await playLetter(t); await sleep(200); }
+      b.classList.remove('lit');
+    });
+    document.getElementById('read').onclick = () => {
+      document.getElementById('pic').innerHTML = `<span style="font-size:6rem">${pg.pic}</span>`;
+      document.getElementById('read').classList.add('hidden');
+      const t = document.getElementById('turn'); t.classList.remove('hidden'); t.focus();
+      chime(true);
+    };
+    document.getElementById('turn').onclick = () => {
+      if (!last) { page++; draw(); return; }
+      state.booksRead[book.id] = (state.booksRead[book.id] || 0) + 1;
+      if (!session.standalone) state.lastBookDay = dayKey(Date.now());
+      saveState(); advance();
+    };
+  };
+  draw();
+}
+function openBook(id) {
+  const book = BOOKS.find(b => b.id === id);
+  const q = heartWordsIn(book).filter(w => !state.heartSeen[w]).map(w => ({ type: 'heart', word: w }));
+  q.push({ type: 'book', id });
+  session = { queue: q, i: 0, correct: 0, total: 0, unlocked: [], requeued: new Set(), standalone: true };
+  nextStep();
+}
+
 function renderDone() {
+  if (session.standalone) return renderHome();
   view = 'done';
   state.sessions.push({ date: dayKey(Date.now()), steps: session.queue.length, correct: session.correct, total: session.total });
   if (state.sessions.length > 400) state.sessions = state.sessions.slice(-400);
@@ -572,8 +700,32 @@ function tabRecord(el) {
         <button class="small" data-rec="${esc(l)}">● Record</button>
         <button class="small" data-play="${esc(l)}" ${hasVoice(l) ? '' : 'disabled'}>▶</button>
         <button class="small quiet" data-del="${esc(l)}" ${hasVoice(l) ? '' : 'disabled'} aria-label="Delete recording">✕</button>
+      </td></tr>`).join('')}</tbody></table>
+    <p style="margin:1.4rem 0 .3rem"><b>Heart words</b> <span class="muted">(say the whole word)</span></p>
+    <table><tbody>${Object.keys(HEART).map(w => `<tr class="rec-row">
+      <td>${heartWordHTML(w)}</td>
+      <td><span class="dot ${recordedKeys.has('word:' + w) ? 'on' : ''}"></span>${esc(w)}</td>
+      <td style="text-align:right;white-space:nowrap">
+        <button class="small" data-recw="${esc(w)}">● Record</button>
+        <button class="small" data-playw="${esc(w)}">▶</button>
       </td></tr>`).join('')}</tbody></table>`;
   const msg = el.querySelector('#recmsg');
+  el.querySelectorAll('[data-recw]').forEach(btn => btn.onclick = async () => {
+    const w = btn.dataset.recw;
+    if (mediaRec && mediaRec.state === 'recording') { mediaRec.stop(); return; }
+    try {
+      btn.textContent = '■ Stop'; btn.classList.add('recording');
+      await startRecording(async (blob) => {
+        await audioDB.put('word:' + w, blob); recordedKeys.add('word:' + w);
+        mediaRec = null; tabRecord(el); el.querySelector('#recmsg').textContent = `Saved the word "${w}."`;
+        playBlob(blob);
+      });
+    } catch (e) {
+      btn.textContent = '● Record'; btn.classList.remove('recording');
+      msg.textContent = 'The microphone isn\u2019t available here. Allow microphone access, or open the installed app, and try again.';
+    }
+  });
+  el.querySelectorAll('[data-playw]').forEach(b => b.onclick = () => playWord(b.dataset.playw));
   el.querySelectorAll('[data-rec]').forEach(btn => btn.onclick = async () => {
     const l = btn.dataset.rec;
     if (mediaRec && mediaRec.state === 'recording') { mediaRec.stop(); return; }
@@ -593,17 +745,27 @@ function tabRecord(el) {
   el.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => { await audioDB.del('sound:' + b.dataset.del); recordedKeys.delete('sound:' + b.dataset.del); tabRecord(el); });
 }
 
+function confusionsHTML() {
+  const list = Object.entries(state.confusions || {}).sort((a, b) => b[1] - a[1]).slice(0, 6);
+  if (!list.length) return '<p class="field-help" style="margin-top:1rem"><b>Mixed-up sounds:</b> none yet.</p>';
+  return `<p style="margin:1.2rem 0 .3rem"><b>Mixed-up sounds</b></p><table><thead><tr><th>Heard</th><th>Tapped</th><th>Times</th></tr></thead><tbody>${list.map(([k, n]) => {
+    const [want, got] = k.split('>');
+    return `<tr><td>${letterHTML(want, false)} <span class="muted">${esc(LETTERS[want].sound)}</span></td><td>${letterHTML(got, false)} <span class="muted">${esc(LETTERS[got].sound)}</span></td><td>${n}</td></tr>`;
+  }).join('')}</tbody></table>
+  <p class="field-help">A pair that keeps showing up (like short e and short i, or b and d) is worth a few minutes off-screen: say both sounds, feel the mouth shape, write the letters in sand or flour.</p>`;
+}
 function tabProgress(el) {
   const recent = state.sessions.slice(-30);
   const days = new Set(state.sessions.filter(s => Date.now() - new Date(s.date).getTime() < 14 * DAY).map(s => s.date)).size;
   const words = Object.keys(state.words).length;
   el.innerHTML = `
-    <p>${learnedLetters().length} of ${ORDER.length} sounds met · practiced on ${days} of the last 14 days · ${words} word${words === 1 ? '' : 's'} blended.</p>
+    <p>${learnedLetters().length} of ${ORDER.length} sounds met · practiced on ${days} of the last 14 days · ${words} word${words === 1 ? '' : 's'} blended · ${Object.values(state.booksRead).reduce((a, b) => a + b, 0)} little book${Object.values(state.booksRead).reduce((a, b) => a + b, 0) === 1 ? '' : 's'} read.</p>
     ${shelfHTML()}
     <table style="margin-top:1rem"><thead><tr><th>Group</th><th>Letters</th><th>Mini-book</th></tr></thead><tbody>
       ${GROUPS.map(g => `<tr><td>${g.id}</td><td>${g.letters.map(l => letterHTML(l, false)).join(' ')}</td>
         <td>${g.id < state.unlockedGroup ? '✓ Ready to read' : g.id === state.unlockedGroup ? 'Learning now' : '<span class="muted">Later</span>'}</td></tr>`).join('')}
     </tbody></table>
+    ${confusionsHTML()}
     <p class="field-help">A group's mini-book is ready when every letter in it reaches "growing" (remembered on a later day). The <a href="${MINIBOOK_URL}" target="_blank" rel="noopener">Mini-Book Maker</a> prints it on one sheet.</p>
     ${recent.length ? `<p class="field-help">Recent sessions: ${recent.slice(-7).map(s => `${s.date} (${s.correct}/${s.total})`).join(', ')}</p>` : ''}`;
 }
@@ -666,6 +828,8 @@ function tabAbout(el) {
       <li><b>Find it</b>: your child hears a sound and taps the letter. They can do this alone.</li>
       <li><b>Say it</b>: your child says the sound for a letter and you tap whether they got it.</li>
       <li><b>Blend</b>: your child taps or slides through a word's sounds, then says it fast.</li>
+      <li><b>Heart words</b>: a few common words (<i>a</i>, <i>the</i>, <i>is</i>) that break the rules, learned by heart.</li>
+      <li><b>Little books</b>: short stories using only sounds your child knows. The picture appears after they read, so they decode the words instead of guessing from the picture.</li>
     </ul>
     <p>Sounds come back on a spaced schedule: tomorrow, then in three days, a week, three weeks. A missed sound simply comes back sooner. Nothing is ever lost or punished.</p>
     <p>When every sound in a group is remembered on a later day, its mini-book is ready to print and read together.</p>
