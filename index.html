@@ -116,7 +116,7 @@ const GROUPS = [
   { id: 5, letters: ['r', 'u', 'j', 'k'], book: 'Letter Sounds: R, U, J, K' },
   { id: 6, letters: ['w', 'y', 'v', 'z', 'x', 'qu'], book: 'Letter Sounds: W, Y, X, Q, Z, V' },
 ];
-const MINIBOOK_URL = 'https://thecorcoran.github.io/MiniBook/';
+const MINIBOOK_URL = 'https://learningfolk.com/little-books/?stage=1&from=reading';
 
 const LETTERS = {
   m: { sound: '/m/', key: 'moon', pic: '🌙' },     s: { sound: '/s/', key: 'sun', pic: '☀️' },
@@ -1322,7 +1322,7 @@ function renderDone() {
   h(`<div class="card center">
       <div class="celebrate">🌟</div>
       <p class="prompt">All done for today!</p>
-      ${session.unlocked.length ? `<div class="note" style="text-align:left">A whole group of sounds is growing well. Time to print and read its mini-book together:<ul>${books}</ul><a href="${MINIBOOK_URL}" target="_blank" rel="noopener">Open Mini-Book Maker</a></div>` : ''}
+      ${session.unlocked.length ? `<div class="note" style="text-align:left">A whole group of sounds is growing well. Time to print and read its mini-book together:<ul>${books}</ul><a href="${MINIBOOK_URL}" target="_blank" rel="noopener">Open Little Books</a></div>` : ''}
       ${shelfHTML()}
       <div class="row" style="margin-top:1rem"><button class="primary" id="home">Home</button></div>
     </div>`);
@@ -1512,7 +1512,7 @@ function tabProgress(el) {
       ${PATTERNS.map(p => { const it = patternItem(p.id); return `<tr><td><b>${esc(p.tiles)}</b></td><td>${p.pic} ${esc(p.key)}</td><td>${it ? esc(BOX_NAMES[it.box]) + (state.patternPagesRead && state.patternPagesRead[p.id] ? ` · pages read ${state.patternPagesRead[p.id]}×` : '') : (patternsOpen() ? '<span class="muted">coming up</span>' : '<span class="muted">after the letter sounds</span>')}</td></tr>`; }).join('')}
     </tbody></table>
     ${confusionsHTML()}
-    <p class="field-help">A group's mini-book is ready when every letter in it reaches "growing" (remembered on a later day). The <a href="${MINIBOOK_URL}" target="_blank" rel="noopener">Mini-Book Maker</a> prints it on one sheet.</p>
+    <p class="field-help">A group's mini-book is ready when every letter in it reaches "growing" (remembered on a later day). The <a href="${MINIBOOK_URL}" target="_blank" rel="noopener">Little Books page</a> prints it on one sheet.</p>
     ${recent.length ? `<p class="field-help">Recent sessions: ${recent.slice(-7).map(s => `${s.date} (${s.correct}/${s.total})`).join(', ')}</p>` : ''}`;
 }
 
